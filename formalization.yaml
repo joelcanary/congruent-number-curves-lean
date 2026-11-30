@@ -9,10 +9,11 @@ project:
     congruent if it is the area of a right triangle with rational sides. This project proves, with Mathlib's group
     of rational points: for every rational n other than 0, a rational point of E_n has finite order exactly when
     2P = 0, so that the torsion points are O, (0, 0), (n, 0) and (-n, 0); for every natural n other than 0, n is a
-    congruent number if and only if the rank of E_n(Q) as an abelian group is positive; and, by explicit points and a
-    2-descent certificate checked in Lean, that the rank of E_n(Q) is at least 2 for 229 values of n up to 3000 and at
-    least 3 for n = 1254, 2605 and 2774. These are all the n up to 3000 whose curve has rank at least 2 in the LMFDB
-    data, so that for each of them the Lean lower bound reaches the rank recorded there. The torsion proof is elementary and 2-adic: the doubling map on s = x / n is
+    congruent number if and only if the rank of E_n(Q) as an abelian group is positive; and, by explicit points and
+    certificates of non-divisibility by 2 checked in Lean, that the rank of E_n(Q) is at least 2 for 229 values of n
+    up to 3000 and at least 3 for n = 1254, 2605 and 2774, which are among those 229: 232 rank certificates for 229
+    distinct values of n. These 229 are all the n up to 3000 whose curve has rank at least 2 in the LMFDB data, so
+    that for each of them the Lean lower bound reaches the rank recorded there. The torsion proof is elementary and 2-adic: the doubling map on s = x / n is
     D(s) = (s^2 + 1)^2 / (4 s (s^2 - 1)), whose 2-adic valuation is always negative and drops by 2 at each doubling.
     The rank bounds use the halving criterion (if R = 2S then x(R), x(R) - n and x(R) + n are squares), checked on
     the twelve combinations of two points with the torsion (twenty-eight for three points). The points are the
@@ -57,6 +58,25 @@ sources:
       and a Lean certificate of positive rank for each of the 553,177 congruent numbers up to 10^6 in the LMFDB data.
       This project takes the torsion file to the current Mathlib and adds the bounds of rank at least 2 and 3.
 
+  - title: "The L-functions and modular forms database (LMFDB): congruent number curves"
+    authors:
+      - "The LMFDB Collaboration"
+    contributors:
+      - name: "Randall L. Rathbun"
+        role: "computed the congruent-number data (ranks and generators)"
+    id: "https://www.lmfdb.org/EllipticCurve/Q/CongruentNumbers"
+    type: "database"
+    location: "Data files CN.MWgroup (generators of E_n(Q)) and CN.rank (ranks), entries for n up to 3000."
+    relationship: "adapts"
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+    note: >-
+      The principal source of the rank certificates. CN.rank selects the n up to 3000 with rank at least 2 (229
+      values, three of them of rank 3); for each, two (or three) of the generators listed in CN.MWgroup are the points
+      of the Lean certificate. The upper bounds, the exact ranks and the completeness of the list are those of the
+      LMFDB and are not proved here. The case files are derived from these data, hence the CC BY-SA 4.0 licence of
+      the repository.
+
 related_formalizations:
   - title: "joelcanary/congruent-numbers-certified: lean-mathlib/Torsion.lean"
     id: "https://github.com/joelcanary/congruent-numbers-certified"
@@ -99,9 +119,9 @@ review:
   status: "unchecked"
   notes: >-
     No separate human review of the Lean code has been made before submission. Mechanical checks: a build without
-    warnings other than the placeholders of Challenge.lean, and the axioms of all 235 results are propext,
-    Classical.choice and Quot.sound. The points and the non-square witnesses were also checked by two independent
-    Python programs (the twelve combinations, and the 2-descent map into (Z/2)^k), with a negative control.
+    warnings other than the placeholders of Challenge.lean, and the axioms of all 235 theorems (3 general results
+    and 232 rank certificates) are propext, Classical.choice and Quot.sound. The generating script recomputes every
+    point and every non-square witness from the LMFDB generators before writing it, and Lean checks them again.
 
 status:
   scope: >-
@@ -148,8 +168,9 @@ fidelity:
     abelian group of rational points; finiteness of this rank (Mordell-Weil) is not used and not needed for lower
     bounds. IsOfFinAddOrder is Mathlib's notion of finite order. congruentNumber is the definition of
     formal-conjectures: rational a, b, c with a^2 + b^2 = c^2 and n = a b / 2 (signs allowed, which does not change
-    the notion). All 79 theorems named in comparator.json are checked by the comparator; main_results lists the
-    general ones and one representative of the 232 certificates.
+    the notion). All 235 theorems named in comparator.json are checked by the comparator: the 3 general results
+    and 232 rank certificates (229 theorems two_le_rank_E<n> and 3 theorems three_le_rank_E<n>), for 229 distinct
+    values of n. main_results lists the general ones and one representative of the rank certificates.
 
 alignment:
   namespaces:

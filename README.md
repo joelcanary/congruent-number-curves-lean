@@ -11,7 +11,10 @@ it is the area of a right triangle with rational sides.
 | `rank E_n(ℚ) ≥ 2` for 229 values of `n ≤ 3000` | `CongruentNumberCurves.two_le_rank_E<n>` | `CongruentNumberCurves/Rank2Upto*.lean` |
 | `rank E_n(ℚ) ≥ 3` for `n = 1254, 2605, 2774` | `CongruentNumberCurves.three_le_rank_E<n>` | `CongruentNumberCurves/Rank3.lean` |
 
-The 232 values of `n` are **all** the `n ≤ 3000` whose curve has rank at least 2 in the
+In all, 235 theorems: the three general results and 232 rank certificates (229 of rank ≥ 2 and 3 of rank ≥ 3) for
+229 distinct values of `n`; the three values of rank 3 are among the 229.
+
+These 229 values of `n` are **all** the `n ≤ 3000` whose curve has rank at least 2 in the
 [LMFDB](https://www.lmfdb.org/) congruent-number data (computed by R. Rathbun), and the points are the generators listed
 there. So, for each of them, the Lean lower bound reaches the rank recorded in the LMFDB.
 
@@ -21,7 +24,7 @@ imports the proofs. No `sorry`, no `native_decide`; every result depends only on
 
 ## What is not proved
 
-* **Upper bounds.** Only lower bounds for the rank are proved. That the 232 values are *all* the `n ≤ 3000` with rank
+* **Upper bounds.** Only lower bounds for the rank are proved. That the 229 values are *all* the `n ≤ 3000` with rank
   at least 2, and that the ranks are exactly 2 or 3, comes from the LMFDB, not from this repository.
 * Nothing about the Birch and Swinnerton-Dyer conjecture or Tunnell's theorem.
 
@@ -42,6 +45,10 @@ square" is checked by a sign or by a quadratic non-residue modulo a small prime,
 
 ## Sources and related work
 
+* The LMFDB Collaboration, *The L-functions and modular forms database*, congruent number curves
+  ([lmfdb.org/EllipticCurve/Q/CongruentNumbers](https://www.lmfdb.org/EllipticCurve/Q/CongruentNumbers)), data of
+  R. L. Rathbun: the ranks (`CN.rank`) select the values of `n`, and the generators (`CN.MWgroup`) are the points of
+  the certificates.
 * N. Koblitz, *Introduction to Elliptic Curves and Modular Forms*, [doi:10.1007/978-1-4612-0909-6](https://doi.org/10.1007/978-1-4612-0909-6), Chapter I.
 * The definition `congruentNumber` is copied from Google DeepMind's
   [formal-conjectures](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/CongruentNumber.lean)
