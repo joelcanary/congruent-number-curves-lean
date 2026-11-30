@@ -1,0 +1,177 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Congruent-number curves: torsion, the rank criterion, and certified ranks at least 2 and 3"
+  description: >-
+    For a rational number n, E_n is the elliptic curve y^2 = x^3 - n^2 x over the rationals; a natural number n is
+    congruent if it is the area of a right triangle with rational sides. This project proves, with Mathlib's group
+    of rational points: for every rational n other than 0, a rational point of E_n has finite order exactly when
+    2P = 0, so that the torsion points are O, (0, 0), (n, 0) and (-n, 0); for every natural n other than 0, n is a
+    congruent number if and only if the rank of E_n(Q) as an abelian group is positive; and, by explicit points and a
+    2-descent certificate checked in Lean, that the rank of E_n(Q) is at least 2 for 229 values of n up to 3000 and at
+    least 3 for n = 1254, 2605 and 2774. These are all the n up to 3000 whose curve has rank at least 2 in the LMFDB
+    data, so that for each of them the Lean lower bound reaches the rank recorded there. The torsion proof is elementary and 2-adic: the doubling map on s = x / n is
+    D(s) = (s^2 + 1)^2 / (4 s (s^2 - 1)), whose 2-adic valuation is always negative and drops by 2 at each doubling.
+    The rank bounds use the halving criterion (if R = 2S then x(R), x(R) - n and x(R) + n are squares), checked on
+    the twelve combinations of two points with the torsion (twenty-eight for three points). The points are the
+    generators listed in the LMFDB; every non-square witness is found again and checked in Lean. Only lower bounds
+    for the rank are proved; upper bounds, and so the exact ranks, are those of the LMFDB and are not proved here.
+  authors:
+    - "Joel Cruz Cabrera"
+  license: "CC-BY-SA-4.0"
+  responsible_maintainers:
+    - "Joel Cruz Cabrera"
+
+sources:
+  - title: "Introduction to Elliptic Curves and Modular Forms"
+    authors:
+      - "Neal Koblitz"
+    id: "https://doi.org/10.1007/978-1-4612-0909-6"
+    type: "book"
+    location: "Chapter I, on congruent numbers and the curves y^2 = x^3 - n^2 x."
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: >-
+      The classical statements that the torsion of E_n(Q) is {O, (0, 0), (n, 0), (-n, 0)} and that n is congruent
+      exactly when E_n(Q) has positive rank. The proof of the torsion statement formalized here is a 2-adic argument
+      on the doubling map, not the reduction-modulo-primes argument.
+  - title: "formal-conjectures: CongruentNumber.lean"
+    authors:
+      - "Google DeepMind"
+    id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/CongruentNumber.lean"
+    type: "web"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "The definition congruentNumber is copied verbatim from this file (Apache License 2.0)."
+  - title: "The congruent numbers up to 10^6, certified in Lean 4, and the torsion of their curves"
+    authors:
+      - "Joel Cruz Cabrera"
+    id: "https://github.com/joelcanary/congruent-numbers-certified"
+    type: "web"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+    note: >-
+      The earlier repository of the same author, with the torsion and the rank criterion (lean-mathlib/Torsion.lean)
+      and a Lean certificate of positive rank for each of the 553,177 congruent numbers up to 10^6 in the LMFDB data.
+      This project takes the torsion file to the current Mathlib and adds the bounds of rank at least 2 and 3.
+
+related_formalizations:
+  - title: "joelcanary/congruent-numbers-certified: lean-mathlib/Torsion.lean"
+    id: "https://github.com/joelcanary/congruent-numbers-certified"
+    relationship: "builds-on"
+    note: >-
+      Same author. CongruentNumberCurves/Basic.lean is that file, moved to Lean 4.35 and the module system.
+  - title: "khwilson/verified-lcalc"
+    id: "https://github.com/khwilson/verified-lcalc"
+    relationship: "independent"
+    note: >-
+      Lean verification of elliptic-curve arithmetic with certificates for rational points, rank lower bounds and
+      independence (VerifiedLcalc/Certificate/CheckedElliptic.lean). The method of certifying independence by
+      showing that combinations of points are not divisible by 2 is not new; what is specific here is the elementary
+      halving criterion for the curves E_n, with their full 2-torsion.
+  - title: "pmaronow/ec567-palomar"
+    id: "https://github.com/pmaronow/ec567-palomar"
+    relationship: "independent"
+    note: "Lean certificates of exact ranks 5, 6 and 7 for families of rational elliptic curves (conditional result)."
+
+classification:
+  arxiv:
+    - "math.NT"
+  msc2020:
+    - "11G05"
+    - "11D25"
+    - "14H52"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Claude Opus 5.5"
+      framework: "Claude Code"
+  notes: >-
+    Claude Code found the proofs, wrote all of the Lean code (the case files are generated by a script from the
+    LMFDB generators, which recomputes every point and witness before writing it) and drafted these metadata. The human author directed the work and
+    is responsible for the submission.
+
+review:
+  status: "unchecked"
+  notes: >-
+    No separate human review of the Lean code has been made before submission. Mechanical checks: a build without
+    warnings other than the placeholders of Challenge.lean, and the axioms of all 235 results are propext,
+    Classical.choice and Quot.sound. The points and the non-square witnesses were also checked by two independent
+    Python programs (the twelve combinations, and the 2-descent map into (Z/2)^k), with a negative control.
+
+status:
+  scope: >-
+    Torsion for every n, the rank criterion for every n, and lower bounds for the rank of finitely many curves, all
+    the n up to 3000 with rank at least 2 in the LMFDB. That this list is complete, upper bounds for the rank and the
+    exact ranks are taken from the LMFDB and are not proved. Nothing is proved about the Birch and Swinnerton-Dyer
+    conjecture or Tunnell's theorem.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - description: "For every rational n other than 0, a point of E_n(Q) has finite order if and only if 2P = 0."
+      declaration: "CongruentNumberCurves.isOfFinAddOrder_iff"
+      file: "CongruentNumberCurves/Basic.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - description: "The affine points of finite order of E_n(Q) are (0, 0), (n, 0) and (-n, 0)."
+      declaration: "CongruentNumberCurves.isOfFinAddOrder_some_iff"
+      file: "CongruentNumberCurves/Basic.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - description: "For every natural n other than 0, n is congruent if and only if E_n(Q) has positive rank."
+      declaration: "CongruentNumberCurves.congruentNumber_iff_rank"
+      file: "CongruentNumberCurves/Basic.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - description: "The rank of E_1254(Q) is at least 3 (likewise three_le_rank_E2605 and three_le_rank_E2774); the 229 theorems two_le_rank_E<n> in Rank2Upto*.lean give rank at least 2."
+      declaration: "CongruentNumberCurves.three_le_rank_E1254"
+      file: "CongruentNumberCurves/Rank3.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+fidelity:
+  notes: >-
+    E n is Mathlib's affine Weierstrass curve with a1 = a2 = a3 = a6 = 0 and a4 = -n^2, and (E n).Point is Mathlib's
+    group of its points, including the point at infinity. The rank is Module.rank Z (E n).Point, the rank of the
+    abelian group of rational points; finiteness of this rank (Mordell-Weil) is not used and not needed for lower
+    bounds. IsOfFinAddOrder is Mathlib's notion of finite order. congruentNumber is the definition of
+    formal-conjectures: rational a, b, c with a^2 + b^2 = c^2 and n = a b / 2 (signs allowed, which does not change
+    the notion). All 79 theorems named in comparator.json are checked by the comparator; main_results lists the
+    general ones and one representative of the 232 certificates.
+
+alignment:
+  namespaces:
+    - "CongruentNumberCurves"
+  statements:
+    - source: "Koblitz, Chapter I: the torsion of E_n(Q)"
+      lean: "CongruentNumberCurves.isOfFinAddOrder_iff"
+      module: "Solution"
+      status: "proved"
+    - source: "Koblitz, Chapter I: the torsion points of E_n(Q)"
+      lean: "CongruentNumberCurves.isOfFinAddOrder_some_iff"
+      module: "Solution"
+      status: "proved"
+    - source: "Koblitz, Chapter I: n is congruent if and only if E_n(Q) has positive rank"
+      lean: "CongruentNumberCurves.congruentNumber_iff_rank"
+      module: "Solution"
+      status: "proved"
+    - source: "LMFDB congruent-number data: rank of E_1254 (lower bound 3)"
+      lean: "CongruentNumberCurves.three_le_rank_E1254"
+      module: "Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Thanks to the authors of Lean 4 and Mathlib, to the authors of formal-conjectures for the definition, and to the
+  LMFDB (data of Rathbun) for the congruent-number data and the generators used as points.
