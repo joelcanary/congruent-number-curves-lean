@@ -22,6 +22,9 @@ The statements, with the two definitions they use, are in [`Challenge.lean`](Cha
 imports the proofs. No `sorry`, no `native_decide`; every result depends only on `propext`, `Classical.choice` and
 `Quot.sound`.
 
+Registered in Palomar as [PALOMAR-2026-12-04-000045](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-04-000045)
+(commit `515852d`, Lean and Mathlib 4.35.0).
+
 ## What is not proved
 
 * **Upper bounds.** Only lower bounds for the rank are proved. That the 229 values are *all* the `n ≤ 3000` with rank
