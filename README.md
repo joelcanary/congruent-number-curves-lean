@@ -59,6 +59,20 @@ square" is checked by a sign or by a quadratic non-residue modulo a small prime,
 * The torsion file comes from the same author's
   [congruent-numbers-certified](https://github.com/joelcanary/congruent-numbers-certified), which also certifies in Lean
   a right triangle for each of the 553,177 congruent numbers up to 10⁶.
+* The ranks themselves were known long before. G. Kramarz, *All congruent numbers less than 2000*, Math. Ann. 273
+  (1986), 337–340, [doi:10.1007/BF01451411](https://doi.org/10.1007/BF01451411); K. Noda and H. Wada, *All congruent
+  numbers less than 10000*, Proc. Japan Acad. Ser. A 69 (1993), 175–178,
+  [doi:10.3792/pjaa.69.175](https://doi.org/10.3792/pjaa.69.175), who already single out 1254, 2605 and 2774 among the
+  `n < 10000` with `n ≡ 5, 6, 7 (mod 8)` where `L′(E_n, 1) = 0`; and F. R. Nemenzo, *All congruent numbers less than
+  40000*, Proc. Japan Acad. Ser. A 74 (1998), 29–31, [doi:10.3792/pjaa.74.29](https://doi.org/10.3792/pjaa.74.29),
+  who computes the ranks by 2-descent. N. F. Rogers, *Rank computations for the congruent number elliptic curves*,
+  Experiment. Math. 9 (2000), 591–594, [doi:10.1080/10586458.2000.10504662](https://doi.org/10.1080/10586458.2000.10504662),
+  searches for curves of high rank in this family (up to rank 6). What is new here is only the Lean proof of the
+  lower bounds.
+* L. Halbeisen and N. Hungerbühler, *Congruent number elliptic curves with rank at least two*,
+  [arXiv:1809.02037](https://arxiv.org/abs/1809.02037), give an infinite family of these curves of rank at least 2.
+* In Lean, the torsion of `E_n` and "congruent iff positive rank" were proved first, independently, by D. K. Angdinata in
+  [LeanBridge](https://github.com/CBirkbeck/LeanBridge) (`CongruentNumber/Torsion.lean`, 29 October 2026).
 * Certifying independence by points not divisible by 2 is a known method; other Lean developments certify ranks of
   elliptic curves, for example [khwilson/verified-lcalc](https://github.com/khwilson/verified-lcalc) and
   [pmaronow/ec567-palomar](https://github.com/pmaronow/ec567-palomar).
