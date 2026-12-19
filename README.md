@@ -1,4 +1,4 @@
-# Congruent-number curves: torsion, the rank criterion, and certified ranks
+# Congruent-number curves: torsion, the rank criterion, and exact ranks
 
 Lean 4 proofs, with Mathlib, about the curves `E_n : y² = x³ − n²x` over `ℚ`. A natural number `n` is *congruent* if
 it is the area of a right triangle with rational sides.
@@ -10,25 +10,30 @@ it is the area of a right triangle with rational sides.
 | For every natural `n ≠ 0`: `n` is congruent ⟺ `E_n(ℚ)` has positive rank | `CongruentNumberCurves.congruentNumber_iff_rank` | `CongruentNumberCurves/Basic.lean` |
 | `rank E_n(ℚ) ≥ 2` for 229 values of `n ≤ 3000` | `CongruentNumberCurves.two_le_rank_E<n>` | `CongruentNumberCurves/Rank2Upto*.lean` |
 | `rank E_n(ℚ) ≥ 3` for `n = 1254, 2605, 2774` | `CongruentNumberCurves.three_le_rank_E<n>` | `CongruentNumberCurves/Rank3.lean` |
+| `rank E_n(ℚ) = 2` (`= 3` for `n = 1254, 2605, 2774`) for 226 of those 229 values | `CongruentNumberCurves.rank_E<n>` | `CongruentNumberCurves/RankV2/ExactRankE.lean` |
 
-In all, 235 theorems: the three general results and 232 rank certificates (229 of rank ≥ 2 and 3 of rank ≥ 3) for
-229 distinct values of `n`; the three values of rank 3 are among the 229.
+In all, 461 theorems: the three general results, 232 lower bounds (229 of rank ≥ 2 and 3 of rank ≥ 3) for 229
+distinct values of `n`, and 226 exact ranks. The three values of rank 3 are among the 229.
 
 These 229 values of `n` are **all** the `n ≤ 3000` whose curve has rank at least 2 in the
 [LMFDB](https://www.lmfdb.org/) congruent-number data (computed by R. Rathbun), and the points are the generators listed
-there. So, for each of them, the Lean lower bound reaches the rank recorded in the LMFDB.
+there. So, for each of them, the Lean lower bound reaches the rank recorded in the LMFDB. Version 2 adds the matching
+upper bound for 226 of them, so that for these the rank is proved to be exactly the one in the LMFDB.
 
 The statements, with the two definitions they use, are in [`Challenge.lean`](Challenge.lean); [`Solution.lean`](Solution.lean)
 imports the proofs. No `sorry`, no `native_decide`; every result depends only on `propext`, `Classical.choice` and
 `Quot.sound`.
 
-Registered in Palomar as [PALOMAR-2026-12-04-000045](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-04-000045)
-(commit `515852d`, Lean and Mathlib 4.35.0).
+Version 1 (the lower bounds) is registered in Palomar as
+[PALOMAR-2026-12-04-000045](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-04-000045) (commit `515852d`,
+Lean and Mathlib 4.35.0). Version 2 adds the exact ranks.
 
 ## What is not proved
 
-* **Upper bounds.** Only lower bounds for the rank are proved. That the 229 values are *all* the `n ≤ 3000` with rank
-  at least 2, and that the ranks are exactly 2 or 3, comes from the LMFDB, not from this repository.
+* **Three upper bounds.** For `n = 1513`, `2329` and `2379` only the lower bound 2 is proved: there the local conditions
+  used here bound the rank by 4, not by 2.
+* **Completeness of the list.** That the 229 values are *all* the `n ≤ 3000` with rank at least 2 comes from the LMFDB,
+  not from this repository.
 * Nothing about the Birch and Swinnerton-Dyer conjecture or Tunnell's theorem.
 
 ## How the proofs go
@@ -45,6 +50,16 @@ order by the torsion result; conversely a point `(x, y)` with `y ≠ 0` gives th
 twelve points `εP₁ + ηP₂ + t` (`(ε, η) ≠ (0, 0)`, `t` torsion) passes that test, a short argument in the group shows
 that `P₁, P₂` are independent, so the rank is at least 2; three points need twenty-eight combinations. Each "not a
 square" is checked by a sign or by a quadratic non-residue modulo a small prime, with `decide` in `ZMod p`.
+
+**Exact rank (version 2).** Descent by the 2-isogeny `E_n → E′_n : y² = x³ + 4n²x` with kernel `(0, 0)`, using the
+library of P. M. Aronow: if the images of the two connecting maps (a point goes to its `x`-coordinate modulo squares)
+have `2^d` and `2^d′` elements, the rank is `d + d′ − 2`. Each image lies in the classes `±∏ pᵉ` with `p ∣ 2n`, and
+inside the kernel of some linear conditions over `F₂`, each proved in Lean from the equation of the curve: the sign,
+the parity of a `p`-adic valuation, a quadratic character at `p`, and residues modulo 8 at 2. Explicit points give
+classes in the image. A single evaluation by the Lean kernel (`decide +kernel`) per curve checks that the kernel of the
+conditions is exactly the span of the classes of the points, which gives the upper and the lower bound at once.
+A value `n = m k²` reduces to `m` by the change `x ↦ k²x, y ↦ k³y`; the 226 values come from 146 squarefree `m`. The
+finite generation of `E_n(ℚ)` is taken from M. Stoll's formalization of the Mordell–Weil theorem.
 
 ## Sources and related work
 
@@ -68,21 +83,28 @@ square" is checked by a sign or by a quadratic non-residue modulo a small prime,
   who computes the ranks by 2-descent. N. F. Rogers, *Rank computations for the congruent number elliptic curves*,
   Experiment. Math. 9 (2000), 591–594, [doi:10.1080/10586458.2000.10504662](https://doi.org/10.1080/10586458.2000.10504662),
   searches for curves of high rank in this family (up to rank 6). What is new here is only the Lean proof of the
-  lower bounds.
+  lower bounds and, in version 2, of the exact ranks.
 * L. Halbeisen and N. Hungerbühler, *Congruent number elliptic curves with rank at least two*,
   [arXiv:1809.02037](https://arxiv.org/abs/1809.02037), give an infinite family of these curves of rank at least 2.
 * In Lean, the torsion of `E_n` and "congruent iff positive rank" were proved first, independently, by D. K. Angdinata in
   [LeanBridge](https://github.com/CBirkbeck/LeanBridge) (`CongruentNumber/Torsion.lean`, 29 October 2026).
-* Certifying independence by points not divisible by 2 is a known method; other Lean developments certify ranks of
-  elliptic curves, for example [khwilson/verified-lcalc](https://github.com/khwilson/verified-lcalc) and
-  [pmaronow/ec567-palomar](https://github.com/pmaronow/ec567-palomar).
+* Certifying independence by points not divisible by 2 is a known method; [khwilson/verified-lcalc](https://github.com/khwilson/verified-lcalc)
+  also certifies ranks of elliptic curves in Lean.
+* Version 2 is built on two libraries under the Apache License 2.0, copied into this repository (see [NOTICE](NOTICE)):
+  `RankCertificates/`, the 2-isogeny descent of P. M. Aronow in
+  [pmaronow/ec567-palomar](https://github.com/pmaronow/ec567-palomar), which proves exact ranks 5 to 7 for other
+  families of curves; and `EllipticCurves/`, M. Stoll's formalization of the Mordell–Weil theorem
+  ([MichaelStollBayreuth/EllipticCurves](https://github.com/MichaelStollBayreuth/EllipticCurves)), in Aronow's version.
+  The local conditions for `E_n`, the certificate checker and the certificates are new.
 
 ## How it was written
 
 The Lean code was written by an AI tool (Claude Code, Claude Opus 5.5) under the direction of the author, who is
 responsible for it. The case files are generated by a script from the LMFDB generators; the script recomputes every
-point and every non-square witness before writing it, and Lean checks all of them again. It has not had a separate
-human review.
+point and every non-square witness before writing it, and Lean checks all of them again. For version 2, the points
+were found with PARI/GP (`ellrank`, `ellsaturation`) by [`scripts/gen_cert.py`](scripts/gen_cert.py); nothing PARI
+computes is trusted, the Lean kernel checks every point and every certificate. It has not had a separate human
+review.
 
 ## Build
 
@@ -103,4 +125,5 @@ licence:
 
 What changed from the source: for each `n ≤ 3000` with at least two listed generators, two (or three) of them were
 turned into a Lean theorem with its non-square witnesses. The definition of `congruentNumber` is copied from
-formal-conjectures under the Apache License 2.0 ([LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)).
+formal-conjectures under the Apache License 2.0 ([LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)). The folders
+`EllipticCurves/` and `RankCertificates/` are adapted from works under the Apache License 2.0; see [NOTICE](NOTICE).
