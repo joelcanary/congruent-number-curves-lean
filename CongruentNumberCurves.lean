@@ -17,3 +17,4 @@ public import CongruentNumberCurves.Rank2Upto2000
 public import CongruentNumberCurves.Rank2Upto2500
 public import CongruentNumberCurves.Rank2Upto3000
 public import CongruentNumberCurves.Rank3
+public import CongruentNumberCurves.RankV2.ExactRankE
