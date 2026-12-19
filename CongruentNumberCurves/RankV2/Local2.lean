@@ -440,4 +440,137 @@ theorem curveEp_even_two_point {m x y : ℚ} (hm0 : m ≠ 0) (hm : padicValRat 2
     rw [mod16_sixteen] at hres
     exact ⟨he, mod16_square_mul _ _ (res16 (y / (16 * s))) huO hmO (by linear_combination hres)⟩
 
+
+/-! ## The rows at `2` vanish on the image -/
+
+theorem residueBit_one {β : ZMod (2 ^ 4) → ZMod 2} (hβ : ResidueBit β) :
+    β (oddResidue 1) = 0 := by
+  have h := hβ.map_sq (oddResidue 1) (oddResidue_odd one_ne_zero)
+  rwa [← oddResidue_mul one_ne_zero one_ne_zero, one_mul] at h
+
+theorem residueBit_square {β : ZMod (2 ^ 4) → ZMod 2} (hβ : ResidueBit β) {z : ℚ}
+    (hz : z ≠ 0) : β (oddResidue (z * z)) = 0 := by
+  rw [oddResidue_mul hz hz]
+  exact hβ.map_sq _ (oddResidue_odd hz)
+
+/-- A residue bit vanishes on the image as soon as it vanishes on `b` and on the
+`x`-coordinates of affine points. -/
+theorem residueBit_image {β : ZMod (2 ^ 4) → ZMod 2} (hβ : ResidueBit β) {b : ℚ}
+    (hb0 : b ≠ 0) (hbβ : β (oddResidue b) = 0)
+    (hpt : ∀ x y : ℚ, x ≠ 0 → OnCurve 0 b x y → β (oddResidue x) = 0)
+    {q : RationalSquareClasses} (hq : q ∈ twoIsogenyImage 0 b) :
+    residueBitLinear hβ (Additive.ofMul q) = 0 := by
+  obtain ⟨P, rfl⟩ := hq
+  cases P with
+  | zero =>
+    change residueBitLinear hβ (Additive.ofMul 1) = 0
+    rw [← rationalSquareClass_one, residueBitLinear_apply hβ one_ne_zero]
+    exact residueBit_one hβ
+  | some x y hP =>
+    by_cases hx : x = 0
+    · simp only [twoIsogenyClass, hx, ite_true]
+      rw [residueBitLinear_apply hβ hb0]
+      exact hbβ
+    · simp only [twoIsogenyClass, hx, ite_false]
+      rw [residueBitLinear_apply hβ hx]
+      exact hpt x y hx ((onCurve_iff_equation _ _ _ _).mpr hP.1)
+
+/-- The parity of `v_2` vanishes on the image when it is even on `b` and on the
+`x`-coordinates of affine points. -/
+theorem valuationParityTwo_image {b : ℚ} (hb0 : b ≠ 0) (hbv : Even (padicValRat 2 b))
+    (hpt : ∀ x y : ℚ, x ≠ 0 → OnCurve 0 b x y → Even (padicValRat 2 x))
+    {q : RationalSquareClasses} (hq : q ∈ twoIsogenyImage 0 b) :
+    valuationParityLinear 2 (Additive.ofMul q) = 0 := by
+  apply primeParity_zero_of_evenValuationClass Nat.prime_two q
+  obtain ⟨P, rfl⟩ := hq
+  cases P with
+  | zero =>
+    change EvenValuationClass 2 1
+    rw [← rationalSquareClass_one]
+    exact evenValuationClass_of_representative one_ne_zero
+      (by rw [padicValRat.one]; exact ⟨0, rfl⟩)
+  | some x y hP =>
+    by_cases hx : x = 0
+    · simp only [twoIsogenyClass, hx, ite_true]
+      exact evenValuationClass_of_representative hb0 hbv
+    · simp only [twoIsogenyClass, hx, ite_false]
+      exact evenValuationClass_of_representative hx
+        (hpt x y hx ((onCurve_iff_equation _ _ _ _).mpr hP.1))
+
+/-! ## The rows for the two curves -/
+
+theorem oddResidue_of_valuation_zero {q : ℚ} (hq : padicValRat 2 q = 0) :
+    oddResidue q = res16 q := by
+  rw [oddResidue, normalizedUnit_of_valuation_zero hq]
+
+/-- `E_n`, `n` odd and `n ≡ ±1 (mod 8)`: the odd part is `±1 (mod 8)` on the image. -/
+theorem curveE_two_row {n : ℚ} (hn0 : n ≠ 0) (hn : padicValRat 2 n = 0)
+    (hn8 : (res16 n).val % 8 = 1 ∨ (res16 n).val % 8 = 7)
+    {q : RationalSquareClasses} (hq : q ∈ twoIsogenyImage 0 (-n ^ 2)) :
+    twoLinear (Additive.ofMul q) = 0 := by
+  have hnI : Int2 n := int2_of_valuation_nonneg hn.ge
+  have hv : padicValRat 2 (-n ^ 2) = 0 := by
+    rw [padicValRat.neg, padicValRat.pow, hn]
+    simp
+  refine residueBit_image twoBit_residueBit (neg_ne_zero.mpr (pow_ne_zero 2 hn0)) ?_
+    (fun x y hx h => curveE_two_point hn0 hn hn8 hx h) hq
+  rw [oddResidue_of_valuation_zero hv, res16_neg (hnI.pow 2), res16_pow hnI]
+  exact mod16_neg_sq _ (res16_odd_of_valuation_zero hn0 hn)
+
+/-- `E'_n`, `n` odd: the odd part is `1 (mod 4)` on the image. -/
+theorem curveEp_odd_two_row {n : ℚ} (hn0 : n ≠ 0) (hn : padicValRat 2 n = 0)
+    {q : RationalSquareClasses} (hq : q ∈ twoIsogenyImage 0 (4 * n ^ 2)) :
+    minusOneLinear (Additive.ofMul q) = 0 := by
+  have h2n : (2 * n : ℚ) ≠ 0 := mul_ne_zero two_ne_zero hn0
+  refine residueBit_image minusOneBit_residueBit
+    (mul_ne_zero (by norm_num) (pow_ne_zero 2 hn0)) ?_
+    (fun x y hx h => (curveEp_odd_two_point hn0 hn hx h).1) hq
+  rw [show (4 * n ^ 2 : ℚ) = (2 * n) * (2 * n) by ring]
+  exact residueBit_square minusOneBit_residueBit h2n
+
+/-- `E'_n`, `n ≡ ±3 (mod 8)`: `v_2` is even on the image. -/
+theorem curveEp_odd_two_parity_row {n : ℚ} (hn0 : n ≠ 0) (hn : padicValRat 2 n = 0)
+    (hn8 : (res16 n).val % 8 = 3 ∨ (res16 n).val % 8 = 5)
+    {q : RationalSquareClasses} (hq : q ∈ twoIsogenyImage 0 (4 * n ^ 2)) :
+    valuationParityLinear 2 (Additive.ofMul q) = 0 := by
+  have hb0 : (4 * n ^ 2 : ℚ) ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero 2 hn0)
+  refine valuationParityTwo_image hb0 ?_
+    (fun x y hx h => (curveEp_odd_two_point hn0 hn hx h).2 hn8) hq
+  rw [padicValRat.mul (by norm_num) (pow_ne_zero 2 hn0), padicValRat.pow, hn,
+    show (4 : ℚ) = 2 ^ 2 by norm_num, padicValRat_two_pow]
+  exact ⟨1, by norm_num⟩
+
+/-- `E'_n`, `n = 2 m` with `m` odd: `v_2` is even on the image. -/
+theorem curveEp_even_two_parity_row {m : ℚ} (hm0 : m ≠ 0) (hm : padicValRat 2 m = 0)
+    {q : RationalSquareClasses} (hq : q ∈ twoIsogenyImage 0 (16 * m ^ 2)) :
+    valuationParityLinear 2 (Additive.ofMul q) = 0 := by
+  have hb0 : (16 * m ^ 2 : ℚ) ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero 2 hm0)
+  refine valuationParityTwo_image hb0 ?_
+    (fun x y hx h => (curveEp_even_two_point hm0 hm hx h).1) hq
+  rw [padicValRat.mul (by norm_num) (pow_ne_zero 2 hm0), padicValRat.pow, hm,
+    show (16 : ℚ) = 2 ^ 4 by norm_num, padicValRat_two_pow]
+  exact ⟨2, by norm_num⟩
+
+/-- `E'_n`, `n = 2 m` with `m` odd: the odd part is `1 (mod 4)` on the image. -/
+theorem curveEp_even_minusOne_row {m : ℚ} (hm0 : m ≠ 0) (hm : padicValRat 2 m = 0)
+    {q : RationalSquareClasses} (hq : q ∈ twoIsogenyImage 0 (16 * m ^ 2)) :
+    minusOneLinear (Additive.ofMul q) = 0 := by
+  have h4m : (4 * m : ℚ) ≠ 0 := mul_ne_zero (by norm_num) hm0
+  refine residueBit_image minusOneBit_residueBit
+    (mul_ne_zero (by norm_num) (pow_ne_zero 2 hm0)) ?_
+    (fun x y hx h => (mod16_bits_of_one _ (curveEp_even_two_point hm0 hm hx h).2).1) hq
+  rw [show (16 * m ^ 2 : ℚ) = (4 * m) * (4 * m) by ring]
+  exact residueBit_square minusOneBit_residueBit h4m
+
+/-- `E'_n`, `n = 2 m` with `m` odd: the odd part is `±1 (mod 8)` on the image. -/
+theorem curveEp_even_two_row {m : ℚ} (hm0 : m ≠ 0) (hm : padicValRat 2 m = 0)
+    {q : RationalSquareClasses} (hq : q ∈ twoIsogenyImage 0 (16 * m ^ 2)) :
+    twoLinear (Additive.ofMul q) = 0 := by
+  have h4m : (4 * m : ℚ) ≠ 0 := mul_ne_zero (by norm_num) hm0
+  refine residueBit_image twoBit_residueBit
+    (mul_ne_zero (by norm_num) (pow_ne_zero 2 hm0)) ?_
+    (fun x y hx h => (mod16_bits_of_one _ (curveEp_even_two_point hm0 hm hx h).2).2) hq
+  rw [show (16 * m ^ 2 : ℚ) = (4 * m) * (4 * m) by ring]
+  exact residueBit_square twoBit_residueBit h4m
+
 end CongruentNumberCurves.RankV2
