@@ -17,8 +17,8 @@ project:
     D(s) = (s^2 + 1)^2 / (4 s (s^2 - 1)), whose 2-adic valuation is always negative and drops by 2 at each doubling.
     The rank bounds use the halving criterion (if R = 2S then x(R), x(R) - n and x(R) + n are squares), checked on
     the twelve combinations of two points with the torsion (twenty-eight for three points). The points are the
-    generators listed in the LMFDB; every non-square witness is found again and checked in Lean. Only lower bounds
-    for the rank are proved there. Version 2 proves the exact rank for 226 of the 229 values (rank 2, and rank 3 for
+    generators listed in the LMFDB; every non-square witness is found again and checked in Lean. Version 1
+    proved only these lower bounds. Version 2 proves the exact rank for 226 of the 229 values (rank 2, and rank 3 for
     1254, 2605 and 2774) by descent through the 2-isogeny from E_n to y^2 = x^3 + 4 n^2 x, with the library of
     P. M. Aronow: the upper bound comes from linear conditions over F_2 at the primes dividing 2n (sign, parity of a
     valuation, quadratic character, residues modulo 8), each proved in Lean, and one kernel evaluation per curve
@@ -76,11 +76,13 @@ sources:
     license: "CC-BY-SA-4.0"
     author_endorsement: "not-contacted"
     note: >-
-      The principal source of the rank certificates. CN.rank selects the n up to 3000 with rank at least 2 (229
-      values, three of them of rank 3); for each, two (or three) of the generators listed in CN.MWgroup are the points
-      of the Lean certificate. The upper bounds, the exact ranks and the completeness of the list are those of the
-      LMFDB and are not proved here. The case files are derived from these data, hence the CC BY-SA 4.0 licence of
-      the repository.
+      The source of the cases and of the points of the version 1 certificates. CN.rank selects the n up to 3000 with
+      rank at least 2 (229 values, three of them of rank 3); for each, two (or three) of the generators listed in
+      CN.MWgroup are the points of the Lean certificate of the lower bound. Version 2 proves in Lean the exact rank
+      for 226 of the 229 values, so there the rank is not taken from the LMFDB. For n = 1513, 2329 and 2379 the
+      compared results prove only the lower bound 2. That the 229 values are all the n up to 3000 with rank at least
+      2 is a claim of the LMFDB and is not proved here. The case files are derived from these data, hence the
+      CC BY-SA 4.0 licence of the repository.
 
   - title: "pmaronow/ec567-palomar: RankCertificates and EllipticCurves"
     authors:
@@ -103,6 +105,14 @@ related_formalizations:
     relationship: "builds-on"
     note: >-
       Same author. CongruentNumberCurves/Basic.lean is that file, moved to Lean 4.35 and the module system.
+  - title: "CBirkbeck/LeanBridge: CongruentNumber/Torsion.lean"
+    id: "https://github.com/CBirkbeck/LeanBridge"
+    relationship: "independent"
+    note: >-
+      D. K. Angdinata proved first, independently, for integers n, the torsion of E_n(Q) and that n > 0 is congruent
+      if and only if E_n(Q) has positive rank (CongruentNumber/Torsion.lean, 29 October 2026). These are the general results of this
+      project too (CongruentNumberCurves/Basic.lean); the rank bounds and exact ranks for particular n are not part
+      of that overlap.
   - title: "khwilson/verified-lcalc"
     id: "https://github.com/khwilson/verified-lcalc"
     relationship: "independent"
