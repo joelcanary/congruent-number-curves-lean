@@ -212,13 +212,6 @@ def choose_gens(b, P, pts, target):
     return chosen
 
 
-def frac_lean(q):
-    q = Fraction(q)
-    if q.denominator == 1:
-        return f"({q.numerator} : ℚ)"
-    return f"({q.numerator} / {q.denominator} : ℚ)"
-
-
 def row_lean(row):
     k = row[0]
     if k == "charVal":
@@ -228,9 +221,26 @@ def row_lean(row):
     return "." + k
 
 
-def gen_lean(g):
+def gen_lean(g, b, cols):
+    """The point as integers: x = X / Z^2, y = Y / Z^3, and (X, or b when X = 0) = mask * S^2."""
     x, y, s, code = g
-    return f"⟨{frac_lean(x)}, {frac_lean(y)}, {frac_lean(s)}, {code}⟩"
+    Z = isqrt(x.denominator)
+    assert Z * Z == x.denominator
+    X = x.numerator
+    Y = y * Z ** 3
+    assert Y.denominator == 1
+    Y = Y.numerator
+    assert Y * Y == X ** 3 + b * X * Z ** 4
+    v = b if X == 0 else X
+    mask = 1
+    for i, c in enumerate(cols):
+        if code >> i & 1:
+            mask *= c
+    q = v // mask
+    assert q * mask == v and q > 0
+    S = isqrt(q)
+    assert S * S == q
+    return f"⟨{X}, {Y}, {Z}, {S}, {code}⟩"
 
 
 def certificate(m):
@@ -263,8 +273,8 @@ def lean_theorem(m, cert):
         f"  hasExactRank_of_checkCurve (m := {m}) (P := {P}) (Q := {Q})",
         f"    (rowsE := [{', '.join(row_lean(x) for x in rE)}])",
         f"    (rowsEp := [{', '.join(row_lean(x) for x in rEp)}])",
-        f"    (gensE := [{', '.join(gen_lean(g) for g in gE)}])",
-        f"    (gensEp := [{', '.join(gen_lean(g) for g in gEp)}])",
+        f"    (gensE := [{', '.join(gen_lean(g, -m * m, [-1] + P) for g in gE)}])",
+        f"    (gensEp := [{', '.join(gen_lean(g, 4 * m * m, [-1] + Q) for g in gEp)}])",
         "    (by decide +kernel)",
         "",
     ]

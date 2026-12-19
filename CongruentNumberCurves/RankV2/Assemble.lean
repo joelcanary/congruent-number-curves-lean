@@ -368,41 +368,77 @@ theorem columnsZ_ne_zero {P : List ℕ} (hP : ∀ p ∈ P, p.Prime) : ∀ c ∈ 
   · obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hc
     exact_mod_cast (hP p hp).ne_zero
 
-/-! ## Known classes in the image -/
+/-! ## Known classes in the image
 
-/-- A point `(x, y)` with the class of `x` (of `b` when `x = 0`) written as the product of
-the columns in `code` times `s²`. -/
+The points are given with integer coordinates, `x = X / Z²` and `y = Y / Z³`, so that the kernel
+checks them with integer arithmetic only (rational arithmetic in the kernel is far more costly). -/
+
+/-- The product of the columns selected by the bits of `code`, in `ℤ`. -/
+def maskZ : List ℤ → ℕ → ℤ
+  | [], _ => 1
+  | c :: cs, code => (if code % 2 = 1 then c else 1) * maskZ cs (code / 2)
+
+theorem maskZ_cast : ∀ (cs : List ℤ) (code : ℕ), ((maskZ cs code : ℤ) : ℚ) = maskQ cs code
+  | [], _ => by simp [maskZ, maskQ]
+  | c :: cs, code => by
+    rw [maskZ, maskQ, Int.cast_mul, maskZ_cast cs]
+    split_ifs <;> simp
+
+/-- A point `(X / Z², Y / Z³)`, with the class of `X` (of `b` when `X = 0`) written as the
+product of the columns in `code` times `S²`. -/
 structure Gen where
-  x : ℚ
-  y : ℚ
-  s : ℚ
+  X : ℤ
+  Y : ℤ
+  Z : ℤ
+  S : ℤ
   code : ℕ
 
 /-- The point is on `y² = x³ + b x` and the class of its coordinate is as stated. -/
-def Gen.check (b : ℚ) (cols : List ℤ) (g : Gen) : Bool :=
-  g.y * g.y == g.x * g.x * g.x + b * g.x && g.s != 0 &&
-    (if g.x = 0 then b else g.x) == maskQ cols g.code * (g.s * g.s)
+def Gen.check (b : ℤ) (cols : List ℤ) (g : Gen) : Bool :=
+  g.Y * g.Y == g.X * g.X * g.X + b * g.X * (g.Z * g.Z * g.Z * g.Z) && g.Z != 0 && g.S != 0 &&
+    (if g.X = 0 then b else g.X) == maskZ cols g.code * (g.S * g.S)
 
-theorem Gen.mem_image {b : ℚ} [(twoTorsionModel 0 b).IsElliptic] {P : List ℕ}
-    (hP : ∀ p ∈ P, p.Prime) {g : Gen} (hg : g.check b (columnsZ P) = true) :
+theorem Gen.mem_image {b : ℚ} [(twoTorsionModel 0 b).IsElliptic] {bZ : ℤ} (hbZ : (bZ : ℚ) = b)
+    {P : List ℕ} (hP : ∀ p ∈ P, p.Prime) {g : Gen} (hg : g.check bZ (columnsZ P) = true) :
     rationalSquareClass (maskQ (columnsZ P) g.code) ∈ twoIsogenyImage 0 b := by
   simp only [Gen.check, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at hg
-  obtain ⟨⟨hcurve, hs⟩, hclass⟩ := hg
+  obtain ⟨⟨⟨hcurve, hZ⟩, hS⟩, hclass⟩ := hg
+  have hZq : (g.Z : ℚ) ≠ 0 := by exact_mod_cast hZ
+  have hSq : (g.S : ℚ) ≠ 0 := by exact_mod_cast hS
+  have hcq : (g.Y : ℚ) * g.Y = g.X * g.X * g.X + b * g.X * (g.Z * g.Z * g.Z * g.Z) := by
+    rw [← hbZ]
+    exact_mod_cast hcurve
   have hΔ : (model 0 b).Δ ≠ 0 := (twoTorsionModel 0 b).isUnit_Δ.ne_zero
-  have hon : OnCurve 0 b g.x g.y := by
+  have hon : OnCurve 0 b ((g.X : ℚ) / g.Z ^ 2) ((g.Y : ℚ) / g.Z ^ 3) := by
     unfold OnCurve
-    linear_combination hcurve
+    have key : ((g.Y : ℚ) / g.Z ^ 3) ^ 2 - (((g.X : ℚ) / g.Z ^ 2) ^ 3 + 0 * ((g.X : ℚ) / g.Z ^ 2) ^ 2
+        + b * ((g.X : ℚ) / g.Z ^ 2)) =
+        ((g.Y : ℚ) * g.Y - (g.X * g.X * g.X + b * g.X * (g.Z * g.Z * g.Z * g.Z))) / g.Z ^ 6 := by
+      field_simp
+      ring
+    rw [hcq, sub_self, zero_div] at key
+    exact sub_eq_zero.mp key
   have hmask0 := maskQ_ne_zero _ (columnsZ_ne_zero hP) g.code
-  have hns : (twoTorsionModel 0 b).toAffine.Nonsingular g.x g.y := by
+  have hns : (twoTorsionModel 0 b).toAffine.Nonsingular ((g.X : ℚ) / g.Z ^ 2) ((g.Y : ℚ) / g.Z ^ 3) := by
     simpa only [twoTorsionModel, model] using onCurve_nonsingular hΔ hon
-  refine ⟨.some g.x g.y hns, ?_⟩
-  change (if g.x = 0 then rationalSquareClass b else rationalSquareClass g.x) = _
-  rw [← pow_two] at hclass
-  by_cases hx : g.x = 0
-  · rw [ite_eq_left hx] at hclass ⊢
-    rw [hclass, rationalSquareClass_mul_square hmask0 hs]
-  · rw [ite_eq_right hx] at hclass ⊢
-    rw [hclass, rationalSquareClass_mul_square hmask0 hs]
+  refine ⟨.some _ _ hns, ?_⟩
+  change (if (g.X : ℚ) / g.Z ^ 2 = 0 then rationalSquareClass b
+    else rationalSquareClass ((g.X : ℚ) / g.Z ^ 2)) = _
+  by_cases hx : g.X = 0
+  · rw [ite_eq_left (by simp [hx]), ← hbZ]
+    rw [if_pos hx] at hclass
+    have : (bZ : ℚ) = maskQ (columnsZ P) g.code * (g.S : ℚ) ^ 2 := by
+      rw [← maskZ_cast, pow_two]
+      exact_mod_cast hclass
+    rw [this, rationalSquareClass_mul_square hmask0 hSq]
+  · have hxq : (g.X : ℚ) ≠ 0 := by exact_mod_cast hx
+    rw [ite_eq_right (div_ne_zero hxq (pow_ne_zero 2 hZq))]
+    rw [if_neg hx] at hclass
+    have : (g.X : ℚ) / g.Z ^ 2 = maskQ (columnsZ P) g.code * ((g.S : ℚ) / g.Z) ^ 2 := by
+      rw [← maskZ_cast, div_pow, mul_div_assoc', pow_two (g.S : ℚ)]
+      congr 1
+      exact_mod_cast hclass
+    rw [this, rationalSquareClass_mul_square hmask0 (div_ne_zero hSq hZq)]
 
 /-- Exact size of the image from a certificate on one side. -/
 theorem image_card {b : ℚ} [(twoTorsionModel 0 b).IsElliptic] {bZ : ℤ} (hbZ : (bZ : ℚ) = b)
@@ -410,7 +446,7 @@ theorem image_card {b : ℚ} [(twoTorsionModel 0 b).IsElliptic] {bZ : ℤ} (hbZ 
     (hsupp : ∀ p : ℕ, p.Prime → (p : ℤ) ∣ bZ → p ∈ P) {rows : List Row}
     (hrows : ∀ r ∈ rows, r.WellFormed ∧
       ∀ q ∈ twoIsogenyImage 0 b, r.lin (Additive.ofMul q) = 0)
-    {gens : List Gen} (hgens : ∀ g ∈ gens, g.check b (columnsZ P) = true)
+    {gens : List Gen} (hgens : ∀ g ∈ gens, g.check bZ (columnsZ P) = true)
     (cert : Binary.kernelCodes (P.length + 1) (rows.map (fun r => r.code P)) =
       Binary.sortCodes (Binary.spanCodes (gens.map Gen.code)))
     (bounds : ∀ c ∈ gens.map Gen.code, c < 2 ^ (P.length + 1)) :
@@ -438,16 +474,16 @@ theorem image_card {b : ℚ} [(twoTorsionModel 0 b).IsElliptic] {bZ : ℤ} (hbZ 
       rw [twoIsogenyImage_eq_subgroup 0 b hb0]
       refine (Subgroup.closure_le _).mpr ?_ hq
       rintro _ ⟨j, rfl⟩
-      have h := Gen.mem_image (g := gens[j]) hP (hgens _ (List.getElem_mem j.isLt))
+      have h := Gen.mem_image (g := gens[j]) hbZ hP (hgens _ (List.getElem_mem j.isLt))
       rwa [twoIsogenyImage_eq_subgroup 0 b hb0] at h
 
 /-! ## The check for one curve -/
 
 /-- The certificate of one side: primes, rows and known classes. -/
-def checkSide (b : ℚ) (N : ℕ) (P : List ℕ) (valid : Row → Bool) (rows : List Row)
+def checkSide (bZ : ℤ) (N : ℕ) (P : List ℕ) (valid : Row → Bool) (rows : List Row)
     (gens : List Gen) : Bool :=
   P.all isPrimeB && decide P.Nodup && P.prod ^ 2 % N == 0 && rows.all valid &&
-    gens.all (Gen.check b (columnsZ P)) &&
+    gens.all (Gen.check bZ (columnsZ P)) &&
     Binary.kernelCodes (P.length + 1) (rows.map (fun r => r.code P)) ==
       Binary.sortCodes (Binary.spanCodes (gens.map Gen.code)) &&
     (gens.map Gen.code).all (fun c => decide (c < 2 ^ (P.length + 1)))
@@ -457,7 +493,7 @@ theorem image_card_of_checkSide {b : ℚ} [(twoTorsionModel 0 b).IsElliptic] {N 
     {P : List ℕ} {valid : Row → Bool}
     (hvalid : (∀ p ∈ P, p.Prime) → ∀ r, valid r = true → r.WellFormed ∧
       ∀ q ∈ twoIsogenyImage 0 b, r.lin (Additive.ofMul q) = 0)
-    {rows : List Row} {gens : List Gen} (h : checkSide b N P valid rows gens = true) :
+    {rows : List Row} {gens : List Gen} (h : checkSide bZ N P valid rows gens = true) :
     Nat.card (twoIsogenyImage 0 b) = 2 ^ gens.length := by
   simp only [checkSide, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨hprime, hnd⟩, hdvd⟩, hrows⟩, hgens⟩, hcert⟩, hbounds⟩ := h
@@ -470,8 +506,8 @@ theorem image_card_of_checkSide {b : ℚ} [(twoTorsionModel 0 b).IsElliptic] {N 
 def checkCurve (m : ℕ) (P Q : List ℕ) (rowsE rowsEp : List Row) (gensE gensEp : List Gen)
     (r : ℕ) : Bool :=
   0 < m && r + 2 == gensE.length + gensEp.length &&
-    checkSide (-(m : ℚ) ^ 2) m P (validE m P) rowsE gensE &&
-    checkSide (4 * (m : ℚ) ^ 2) (2 * m) Q (validEp m Q) rowsEp gensEp
+    checkSide (-((m * m : ℕ) : ℤ)) m P (validE m P) rowsE gensE &&
+    checkSide ((4 * m * m : ℕ) : ℤ) (2 * m) Q (validEp m Q) rowsEp gensEp
 
 /-- A checked certificate gives the exact rank. -/
 theorem hasExactRank_of_checkCurve {m : ℕ} {P Q : List ℕ} {rowsE rowsEp : List Row}
@@ -491,9 +527,10 @@ theorem hasExactRank_of_checkCurve {m : ℕ} {P Q : List ℕ} {rowsE rowsEp : Li
       have : (0 : ℚ) ^ 2 - 4 * (4 * (m : ℚ) ^ 2) = -(16 * (m : ℚ) ^ 2) := by ring
       rw [this, neg_ne_zero]
       positivity)
-  have cE := image_card_of_checkSide (bZ := -(m : ℤ) ^ 2) (by push_cast; ring) (Or.inr rfl)
+  have cE := image_card_of_checkSide (bZ := -((m * m : ℕ) : ℤ)) (by push_cast; ring)
+    (Or.inr (by push_cast; ring))
     (fun hP r hv => validE_sound hP hv) hE
-  have cEp := image_card_of_checkSide (bZ := (2 * m : ℕ) ^ 2) (by push_cast; ring)
+  have cEp := image_card_of_checkSide (bZ := ((4 * m * m : ℕ) : ℤ)) (by push_cast; ring)
     (Or.inl (by push_cast; ring)) (fun hP r hv => validEp_sound hP hv) hEp
   refine hasExactRank_of_twoIsogeny_image_cardinalities 0 (-(m : ℚ) ^ 2) r
     gensE.length gensEp.length ⟨cE, ?_⟩ hr
