@@ -21,3 +21,11 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+[[lean_lib]]
+name = "EllipticCurves"
+globs = ["EllipticCurves.+"]
+
+[[lean_lib]]
+name = "RankCertificates"
+globs = ["RankCertificates.+"]

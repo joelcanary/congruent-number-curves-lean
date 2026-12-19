@@ -1,0 +1,14 @@
+This project includes code adapted from two works released under the Apache License 2.0.
+
+* EllipticCurves/ : Michael Stoll's formalization of the Mordell-Weil theorem and explicit
+  2-descent (https://github.com/MichaelStollBayreuth/EllipticCurves), in the version adapted to
+  Mathlib by P. M. Aronow in https://github.com/pmaronow/ec567-palomar
+  (commit 71939de02eaa519ca47edcfb6cec38b1bb51eb4e). Copyright (c) 2026 Michael Stoll.
+  The files keep their original headers.
+
+* RankCertificates/ : the two-isogeny descent library of P. M. Aronow,
+  https://github.com/pmaronow/ec567-palomar (commit b1f2ded85275d67b78fada55212fefff54d7c35e).
+  Each file states at its top what was changed.
+
+The licence texts are in LICENSES/Apache-2.0-EllipticCurves.txt and
+LICENSES/Apache-2.0-RankCertificates.txt.
