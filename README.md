@@ -10,15 +10,15 @@ it is the area of a right triangle with rational sides.
 | For every natural `n ≠ 0`: `n` is congruent ⟺ `E_n(ℚ)` has positive rank | `CongruentNumberCurves.congruentNumber_iff_rank` | `CongruentNumberCurves/Basic.lean` |
 | `rank E_n(ℚ) ≥ 2` for 229 values of `n ≤ 3000` | `CongruentNumberCurves.two_le_rank_E<n>` | `CongruentNumberCurves/Rank2Upto*.lean` |
 | `rank E_n(ℚ) ≥ 3` for `n = 1254, 2605, 2774` | `CongruentNumberCurves.three_le_rank_E<n>` | `CongruentNumberCurves/Rank3.lean` |
-| `rank E_n(ℚ) = 2` (`= 3` for `n = 1254, 2605, 2774`) for 226 of those 229 values | `CongruentNumberCurves.rank_E<n>` | `CongruentNumberCurves/RankV2/ExactRankE.lean` |
+| `rank E_n(ℚ) = 2` (`= 3` for `n = 1254, 2605, 2774`) for all 229 of those values | `CongruentNumberCurves.rank_E<n>` | `CongruentNumberCurves/RankV2/ExactRankE.lean`, `ExactRankSha.lean`, `ExactRank2379.lean` |
 
-In all, 461 theorems: the three general results, 232 lower bounds (229 of rank ≥ 2 and 3 of rank ≥ 3) for 229
-distinct values of `n`, and 226 exact ranks. The three values of rank 3 are among the 229.
+In all, 464 theorems: the three general results, 232 lower bounds (229 of rank ≥ 2 and 3 of rank ≥ 3) for 229
+distinct values of `n`, and 229 exact ranks. The three values of rank 3 are among the 229.
 
 These 229 values of `n` are **all** the `n ≤ 3000` whose curve has rank at least 2 in the
 [LMFDB](https://www.lmfdb.org/) congruent-number data (computed by R. Rathbun), and the points are the generators listed
-there. So, for each of them, the Lean lower bound reaches the rank recorded in the LMFDB. Version 2 adds the matching
-upper bound for 226 of them, so that for these the rank is proved to be exactly the one in the LMFDB.
+there. So, for each of them, the Lean lower bound reaches the rank recorded in the LMFDB. Versions 2 and 3 add the
+matching upper bound for all of them, so that the rank is proved to be exactly the one in the LMFDB.
 
 The statements, with the two definitions they use, are in [`Challenge.lean`](Challenge.lean); [`Solution.lean`](Solution.lean)
 imports the proofs. No `sorry`, no `native_decide`; every result depends only on `propext`, `Classical.choice` and
@@ -26,12 +26,11 @@ imports the proofs. No `sorry`, no `native_decide`; every result depends only on
 
 Version 1 (the lower bounds) is registered in Palomar as
 [PALOMAR-2026-12-04-000045](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-04-000045) (commit `515852d`,
-Lean and Mathlib 4.35.0). Version 2 adds the exact ranks.
+Lean and Mathlib 4.35.0). Version 2 (commit `b60153c`) adds the exact ranks for 226 of the 229 values; version 3 adds
+the last three, `n = 1513`, `2329` and `2379`.
 
 ## What is not proved
 
-* **Three upper bounds.** For `n = 1513`, `2329` and `2379` only the lower bound 2 is proved: there the local conditions
-  used here bound the rank by 4, not by 2.
 * **Completeness of the list.** That the 229 values are *all* the `n ≤ 3000` with rank at least 2 comes from the LMFDB,
   not from this repository.
 * Nothing about the Birch and Swinnerton-Dyer conjecture or Tunnell's theorem.
@@ -61,6 +60,21 @@ conditions is exactly the span of the classes of the points, which gives the upp
 A value `n = m k²` reduces to `m` by the change `x ↦ k²x, y ↦ k³y`; the 226 values come from 146 squarefree `m`. The
 finite generation of `E_n(ℚ)` is taken from M. Stoll's formalization of the Mordell–Weil theorem.
 
+**The last three (version 3).** For `n = 1513`, `2329` and `2379` the local conditions above only bound the rank by 4.
+
+* `n = 1513` and `2329` (`ExactRankSha.lean`): the Tate–Shafarevich group has nontrivial 2-torsion, so no local
+  condition can do better; a second descent is needed. On `E′` the conditions leave 8 classes. A point of `E′` with
+  `x = d s²` gives a coprime solution of the quartic `N² = d M⁴ + d m² e⁴` (`m = 2n/d`), and for `d = 2, 17, 34`
+  there is none (`SecondDescent.lean`): the point `(d M², d m e², N)` of the conic `X² + Y² = d Z²` is parametrized
+  from a fixed rational point, a gcd argument leaves finitely many cases, and each case has no solution modulo
+  `2²`, `2³`, `2⁴`, `17`, `89`, `137` or `17²`, checked by the kernel. Since the image is a group, it is then exactly
+  `{1, 2n}`, and the rank is `3 + 1 − 2 = 2`.
+* `n = 2379` (`ExactRank2379.lean`): the translation `x ↦ x − n` gives `y² = x (x − n) (x − 2n)`, and the 2-isogeny
+  with kernel `(0, 0)` of that model gives the bound: on one side the image is the 16 positive classes of
+  `2, 3, 13, 61` (the negative ones are excluded at the real place, each positive one is the class of a point), on
+  the other it is trivial (each of the 15 other classes would give a quartic with no solution modulo 9, 16 or 169).
+  So the rank is `4 + 0 − 2 = 2`.
+
 ## Sources and related work
 
 * The LMFDB Collaboration, *The L-functions and modular forms database*, congruent number curves
@@ -83,7 +97,7 @@ finite generation of `E_n(ℚ)` is taken from M. Stoll's formalization of the Mo
   who computes the ranks by 2-descent. N. F. Rogers, *Rank computations for the congruent number elliptic curves*,
   Experiment. Math. 9 (2000), 591–594, [doi:10.1080/10586458.2000.10504662](https://doi.org/10.1080/10586458.2000.10504662),
   searches for curves of high rank in this family (up to rank 6). What is new here is only the Lean proof of the
-  lower bounds and, in version 2, of the exact ranks.
+  lower bounds and, in versions 2 and 3, of the exact ranks.
 * L. Halbeisen and N. Hungerbühler, *Congruent number elliptic curves with rank at least two*,
   [arXiv:1809.02037](https://arxiv.org/abs/1809.02037), give an infinite family of these curves of rank at least 2.
 * In Lean, the torsion of `E_n` and "congruent iff positive rank" were proved first, independently, by D. K. Angdinata in
@@ -96,6 +110,10 @@ finite generation of `E_n(ℚ)` is taken from M. Stoll's formalization of the Mo
   families of curves; and `EllipticCurves/`, M. Stoll's formalization of the Mordell–Weil theorem
   ([MichaelStollBayreuth/EllipticCurves](https://github.com/MichaelStollBayreuth/EllipticCurves)), in Aronow's version.
   The local conditions for `E_n`, the certificate checker and the certificates are new.
+* The second descent for `n = 1513` and `2329` follows the classical method of A. Bremner and J. W. S. Cassels,
+  *On the equation Y² = X(X² + p)*, Math. Comp. 42 (1984), 257–264,
+  [doi:10.1090/S0025-5718-1984-0726003-4](https://doi.org/10.1090/S0025-5718-1984-0726003-4), here without Gaussian
+  integers: the conic is parametrized directly.
 
 ## How it was written
 
@@ -103,8 +121,9 @@ The Lean code was written by an AI tool (Claude Code, Claude Opus 5.5) under the
 responsible for it. The case files are generated by a script from the LMFDB generators; the script recomputes every
 point and every non-square witness before writing it, and Lean checks all of them again. For version 2, the points
 were found with PARI/GP (`ellrank`, `ellsaturation`) by [`scripts/gen_cert.py`](scripts/gen_cert.py); nothing PARI
-computes is trusted, the Lean kernel checks every point and every certificate. It has not had a separate human
-review.
+computes is trusted, the Lean kernel checks every point and every certificate. For version 3 the cases of the second
+descent are written by [`scripts/gen_second_descent.py`](scripts/gen_second_descent.py), and Lean checks each of them
+again. It has not had a separate human review.
 
 ## Build
 

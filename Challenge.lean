@@ -22,8 +22,8 @@ with rational sides.
 * `two_le_rank_E…`: the rank of `E_n(ℚ)` is at least 2 for 229 values of `n` up to 3000, and (`three_le_rank_E…`) at
   least 3 for `n = 1254`, `2605` and `2774`. These are all the `n ≤ 3000` whose curve has rank at least 2 in the
   LMFDB data, where the points come from; that the list is complete is not part of what is proved here.
-* `rank_E…` (version 2): the exact rank, `Module.rank ℤ (E n).Point = 2` (or `= 3` for `n = 1254`, `2605`, `2774`), for
-  226 of those 229 values. The three left out are `n = 1513`, `2329` and `2379`, where only the lower bound is stated.
+* `rank_E…` (versions 2 and 3): the exact rank, `Module.rank ℤ (E n).Point = 2` (or `= 3` for `n = 1254`, `2605`,
+  `2774`), for all 229 of those values. Version 2 had 226 of them; version 3 adds `n = 1513`, `2329` and `2379`.
 
 Rank is `Module.rank ℤ (E n).Point`.
 -/
@@ -300,7 +300,8 @@ theorem three_le_rank_E2774 : 3 ≤ Module.rank ℤ (E (2774 : ℚ)).Point := by
 
 `rank_E<n>`: the rank of `E_n(ℚ)` is exactly the stated value. Proved by 2-isogeny descent: an upper bound from
 local conditions at the primes dividing `2n` and a lower bound from explicit points, in
-`CongruentNumberCurves/RankV2/`. -/
+`CongruentNumberCurves/RankV2/`. For `n = 1513` and `2329` (version 3) the upper bound also needs a second descent,
+and for `n = 2379` another 2-isogeny. -/
 
 theorem rank_E34 : Module.rank ℤ (E (34 : ℚ)).Point = 2 := by sorry
 theorem rank_E41 : Module.rank ℤ (E (41 : ℚ)).Point = 2 := by sorry
@@ -426,6 +427,7 @@ theorem rank_E1449 : Module.rank ℤ (E (1449 : ℚ)).Point = 2 := by sorry
 theorem rank_E1476 : Module.rank ℤ (E (1476 : ℚ)).Point = 2 := by sorry
 theorem rank_E1482 : Module.rank ℤ (E (1482 : ℚ)).Point = 2 := by sorry
 theorem rank_E1484 : Module.rank ℤ (E (1484 : ℚ)).Point = 2 := by sorry
+theorem rank_E1513 : Module.rank ℤ (E (1513 : ℚ)).Point = 2 := by sorry
 theorem rank_E1544 : Module.rank ℤ (E (1544 : ℚ)).Point = 2 := by sorry
 theorem rank_E1561 : Module.rank ℤ (E (1561 : ℚ)).Point = 2 := by sorry
 theorem rank_E1580 : Module.rank ℤ (E (1580 : ℚ)).Point = 2 := by sorry
@@ -484,8 +486,10 @@ theorem rank_E2298 : Module.rank ℤ (E (2298 : ℚ)).Point = 2 := by sorry
 theorem rank_E2306 : Module.rank ℤ (E (2306 : ℚ)).Point = 2 := by sorry
 theorem rank_E2313 : Module.rank ℤ (E (2313 : ℚ)).Point = 2 := by sorry
 theorem rank_E2320 : Module.rank ℤ (E (2320 : ℚ)).Point = 2 := by sorry
+theorem rank_E2329 : Module.rank ℤ (E (2329 : ℚ)).Point = 2 := by sorry
 theorem rank_E2337 : Module.rank ℤ (E (2337 : ℚ)).Point = 2 := by sorry
 theorem rank_E2340 : Module.rank ℤ (E (2340 : ℚ)).Point = 2 := by sorry
+theorem rank_E2379 : Module.rank ℤ (E (2379 : ℚ)).Point = 2 := by sorry
 theorem rank_E2385 : Module.rank ℤ (E (2385 : ℚ)).Point = 2 := by sorry
 theorem rank_E2408 : Module.rank ℤ (E (2408 : ℚ)).Point = 2 := by sorry
 theorem rank_E2418 : Module.rank ℤ (E (2418 : ℚ)).Point = 2 := by sorry
