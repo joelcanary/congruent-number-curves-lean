@@ -6,7 +6,7 @@ everywhere locally; `reduceA` reduces its quartic to the classes 41 and 82 of y^
 which a second descent excludes. The classes -2, 41, 82 are -1 times a class of the torsion.
 Side B, y^2 = x^3 - 492 x^2 + 6724 x: every class c != 1, 41 is excluded by its quartic modulo a prime power.
 The class 41 has points everywhere locally; its quartic factors, and `no_quart41` excludes it.
-So the rank is 2 + 0 - 2 = 0.  usage: python3 gen_82.py OUT.lean T82BODY.lean T82b.lean T82c.lean
+So the rank is 2 + 0 - 2 = 0.  usage: python3 gen_82.py OUT.lean T82BODY.lean.in T82b.lean.in T82c.lean.in
 """
 import sys
 from gen_shift import primes_of, modulus, sqmask, mask_value, code_of, sqfree_part, lit, ne_one

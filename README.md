@@ -154,7 +154,7 @@ were found with PARI/GP (`ellrank`, `ellsaturation`) by [`scripts/gen_cert.py`](
 computes is trusted, the Lean kernel checks every point and every certificate. For version 3 the cases of the second
 descent are written by [`scripts/gen_second_descent.py`](scripts/gen_second_descent.py), and Lean checks each of them
 again. For version 4 the files are written by the scripts named above; the reduction and the second descent for
-`n = 82` were written by hand (in `scripts/T82b.lean`, `T82c.lean` and `t82_body.lean`, which `gen_82.py` copies), and
+`n = 82` were written by hand (in `scripts/T82b.lean.in`, `T82c.lean.in` and `t82_body.lean.in`, which `gen_82.py` copies), and
 the local conditions and descents were first tried numerically, outside Lean. It has not had a separate human review.
 
 ## Build
