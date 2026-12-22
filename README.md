@@ -62,8 +62,9 @@ finite generation of `E_n(ℚ)` is taken from M. Stoll's formalization of the Mo
 
 **The last three (version 3).** For `n = 1513`, `2329` and `2379` the local conditions above only bound the rank by 4.
 
-* `n = 1513` and `2329` (`ExactRankSha.lean`): the Tate–Shafarevich group has nontrivial 2-torsion, so no local
-  condition can do better; a second descent is needed. On `E′` the conditions leave 8 classes. A point of `E′` with
+* `n = 1513` and `2329` (`ExactRankSha.lean`): no local condition can do better, so a second descent is needed.
+  (Outside Lean, PARI's `ellrank` reports nontrivial 2-torsion in the Tate–Shafarevich group of these two curves;
+  that is context, not a statement proved here.) On `E′` the conditions leave 8 classes. A point of `E′` with
   `x = d s²` gives a coprime solution of the quartic `N² = d M⁴ + d m² e⁴` (`m = 2n/d`), and for `d = 2, 17, 34`
   there is none (`SecondDescent.lean`): the point `(d M², d m e², N)` of the conic `X² + Y² = d Z²` is parametrized
   from a fixed rational point, a gcd argument leaves finitely many cases, and each case has no solution modulo
@@ -100,7 +101,7 @@ finite generation of `E_n(ℚ)` is taken from M. Stoll's formalization of the Mo
   lower bounds and, in versions 2 and 3, of the exact ranks.
 * L. Halbeisen and N. Hungerbühler, *Congruent number elliptic curves with rank at least two*,
   [arXiv:1809.02037](https://arxiv.org/abs/1809.02037), give an infinite family of these curves of rank at least 2.
-* In Lean, the torsion of `E_n` and "congruent iff positive rank" were proved first, independently, by D. K. Angdinata in
+* In Lean, the torsion of `E_n` and "congruent iff positive rank" were also proved, independently, by D. K. Angdinata in
   [LeanBridge](https://github.com/CBirkbeck/LeanBridge) (`CongruentNumber/Torsion.lean`, 29 October 2026).
 * Certifying independence by points not divisible by 2 is a known method; [khwilson/verified-lcalc](https://github.com/khwilson/verified-lcalc)
   also certifies ranks of elliptic curves in Lean.

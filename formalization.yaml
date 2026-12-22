@@ -24,7 +24,7 @@ project:
     valuation, quadratic character, residues modulo 8), each proved in Lean, and one kernel evaluation per curve
     checks that their common kernel is spanned by the classes of explicit points. For n = 1513, 2329 and 2379 these
     conditions bound the rank only by 4. Version 3 proves the exact rank 2 for these three as well, so the exact rank
-    is proved for all 229 values: for 1513 and 2329, where the Tate-Shafarevich group has nontrivial 2-torsion, by a
+    is proved for all 229 values: for 1513 and 2329, where the local conditions leave the bound at 4, by a
     second descent (each of the quartics N^2 = d M^4 + d m^2 e^4, d = 2, 17, 34, has no rational point: the conic
     X^2 + Y^2 = d Z^2 is parametrized, a gcd argument leaves finitely many cases, and each is impossible modulo a
     small prime power, checked by the kernel); for 2379 by the 2-isogeny with kernel (0, 0) of the translated model
@@ -128,7 +128,7 @@ related_formalizations:
     id: "https://github.com/CBirkbeck/LeanBridge"
     relationship: "independent"
     note: >-
-      D. K. Angdinata proved first, independently, for integers n, the torsion of E_n(Q) and that n > 0 is congruent
+      Independently, D. K. Angdinata proved, for integers n, the torsion of E_n(Q) and that n > 0 is congruent
       if and only if E_n(Q) has positive rank (CongruentNumber/Torsion.lean, 29 October 2026). These are the general results of this
       project too (CongruentNumberCurves/Basic.lean); the rank bounds and exact ranks for particular n are not part
       of that overlap.
@@ -171,8 +171,9 @@ automation:
 review:
   status: "unchecked"
   notes: >-
-    No separate human review of the Lean code has been made before submission. Mechanical checks: a build without
-    warnings other than the placeholders of Challenge.lean, and the axioms of all 464 theorems (3 general results,
+    No separate human review of the Lean code has been made before submission. Mechanical checks: a successful build
+    (its only sorry warnings are the placeholders of Challenge.lean; some proof modules also give deprecation and
+    linter warnings), and the axioms of all 464 theorems (3 general results,
     232 lower bounds and 229 exact ranks) are propext, Classical.choice and Quot.sound. The 464 statements, printed
     with pp.all, are identical in Challenge and Solution. A certificate changed by hand (a wrong rank, a condition
     that is not proved, a point off the curve) is rejected by the kernel. The generating script recomputes every
@@ -223,7 +224,7 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
 
-    - description: "The rank of E_1513(Q) is exactly 2, by a second descent (likewise rank_E2329); the Tate-Shafarevich group has nontrivial 2-torsion."
+    - description: "The rank of E_1513(Q) is exactly 2, by a second descent (likewise rank_E2329)."
       declaration: "CongruentNumberCurves.rank_E1513"
       file: "CongruentNumberCurves/RankV2/ExactRankSha.lean"
       comparator_config: "comparator.json"
