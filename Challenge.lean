@@ -24,6 +24,9 @@ with rational sides.
   LMFDB data, where the points come from; that the list is complete is not part of what is proved here.
 * `rank_E…` (versions 2 and 3): the exact rank, `Module.rank ℤ (E n).Point = 2` (or `= 3` for `n = 1254`, `2605`,
   `2774`), for all 229 of those values. Version 2 had 226 of them; version 3 adds `n = 1513`, `2329` and `2379`.
+* `rank_E_below100`, `congruentNumber_below100` (version 4): the rank of `E_n(ℚ)` for every `0 < n < 100`, and so the
+  congruent numbers below 100: `n` is congruent if and only if it is one of the 50 numbers of `congruentBelow100`.
+  No conjecture is assumed.
 
 Rank is `Module.rank ℤ (E n).Point`.
 -/
@@ -532,5 +535,27 @@ theorem rank_E2945 : Module.rank ℤ (E (2945 : ℚ)).Point = 2 := by sorry
 theorem rank_E2953 : Module.rank ℤ (E (2953 : ℚ)).Point = 2 := by sorry
 theorem rank_E2970 : Module.rank ℤ (E (2970 : ℚ)).Point = 2 := by sorry
 theorem rank_E2995 : Module.rank ℤ (E (2995 : ℚ)).Point = 2 := by sorry
+
+/-! ### Version 4: every `n < 100` -/
+
+/-- The rank of `E_n` for `n < 100`. -/
+def rankBelow100 (n : ℕ) : ℕ :=
+  if n ∈ [34, 41, 65] then 2
+  else if n ∈ [5, 6, 7, 13, 14, 15, 20, 21, 22, 23, 24, 28, 29, 30, 31, 37, 38, 39, 45, 46, 47, 52, 53, 54, 55, 56, 60, 61, 62, 63, 69, 70, 71, 77, 78, 79, 80, 84, 85, 86, 87, 88, 92, 93, 94, 95, 96] then 1
+  else 0
+
+/-- The congruent numbers below 100. -/
+def congruentBelow100 : List ℕ :=
+  [5, 6, 7, 13, 14, 15, 20, 21, 22, 23, 24, 28, 29, 30, 31, 34, 37, 38, 39, 41, 45, 46, 47, 52, 53, 54, 55, 56, 60, 61, 62, 63, 65, 69, 70, 71, 77, 78, 79, 80, 84, 85, 86, 87, 88, 92, 93, 94, 95, 96]
+
+/-- **The rank of `E_n(ℚ)` for every `0 < n < 100`.** -/
+theorem rank_E_below100 {n : ℕ} (h0 : 0 < n) (h100 : n < 100) :
+    Module.rank ℤ (E (n : ℚ)).Point = rankBelow100 n := by
+  sorry
+
+/-- **The congruent numbers below 100.** -/
+theorem congruentNumber_below100 {n : ℕ} (h0 : 0 < n) (h100 : n < 100) :
+    congruentNumber n ↔ n ∈ congruentBelow100 := by
+  sorry
 
 end CongruentNumberCurves

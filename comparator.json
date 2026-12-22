@@ -465,7 +465,9 @@
     "CongruentNumberCurves.rank_E2945",
     "CongruentNumberCurves.rank_E2953",
     "CongruentNumberCurves.rank_E2970",
-    "CongruentNumberCurves.rank_E2995"
+    "CongruentNumberCurves.rank_E2995",
+    "CongruentNumberCurves.rank_E_below100",
+    "CongruentNumberCurves.congruentNumber_below100"
   ],
   "permitted_axioms": [
     "propext",
