@@ -29,7 +29,7 @@ imports the proofs. No `sorry`, no `native_decide`; every result depends only on
 Version 1 (the lower bounds) is registered in Palomar as
 [PALOMAR-2026-12-04-000045](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-04-000045) (commit `515852d`,
 Lean and Mathlib 4.35.0). Version 2 (commit `b60153c`) adds the exact ranks for 226 of the 229 values; version 3
-(commit `7a8a572`) adds the last three, `n = 1513`, `2329` and `2379`. Version 4 decides every `n < 100`: the rank of
+(commit `7a8a572`) adds the last three, `n = 1513`, `2329` and `2379`. Version 4 (commit `a6ef91e`) decides every `n < 100`: the rank of
 `E_n(ℚ)` is proved for each of them, and so the congruent numbers below 100 are exactly the 50 listed in
 `congruentBelow100`. No conjecture is assumed: neither the Birch and Swinnerton-Dyer conjecture nor Tunnell's
 theorem (which needs it for the converse).
@@ -92,8 +92,11 @@ finite generation of `E_n(ℚ)` is taken from M. Stoll's formalization of the Mo
 * `17, 73, 89, 97` (`ExactRankSD.lean`, `scripts/gen_sd_small.py`): primes `≡ 1 (mod 8)`. On `E′` the local conditions
   leave the classes `2, p, 2p`; each is excluded by the second descent of version 3, with no solution modulo a
   prime power (for `p = 73, 89, 97` modulo `p²`).
-* `82` (`ExactRank82.lean`, `scripts/gen_82.py`): the 2-part of the Tate–Shafarevich group of `E_82` has order 4, so
-  neither isogeny through `(0, 0)` nor the one through `(−82, 0)` gives the bound alone. After `x ↦ x + 82` the curve is
+* `82` (`ExactRank82.lean`, `scripts/gen_82.py`): neither isogeny through `(0, 0)` nor the one through `(−82, 0)`
+  gives the bound alone. (Outside Lean, PARI's `ellrank`, by a 2-descent with the Cassels pairing that does not assume
+  any conjecture, gives a 2-part of order 4 in the Tate–Shafarevich group of `E_82`, the same order 4 that the Birch
+  and Swinnerton-Dyer conjecture predicts for the whole group; that is context for the descent, not a statement
+  proved here.) After `x ↦ x + 82` the curve is
   `y² = x (x + 82) (x + 164)`. On the isogenous curve `y² = x³ − 492 x² + 6724 x` only the class 41 has points
   everywhere locally; its quartic factors over `ℚ` as `41 (M² − 4Me + 2e²)(M² + 4Me + 2e²)` and has no solution
   modulo 41. On the curve itself the classes `−1, −2, 41, 82` have points everywhere locally. The quartic of `−1` is

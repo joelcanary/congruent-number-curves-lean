@@ -32,8 +32,8 @@ project:
     with the criterion, that the congruent numbers below 100 are exactly 50 listed numbers (congruentNumber_below100),
     without the Birch and Swinnerton-Dyer conjecture or Tunnell's theorem. A value n = m k^2 has the rank of m; of the
     61 squarefree m < 100, 51 are new certificates of the version 2 checker, 42 and 66 use the 2-isogeny of the model
-    translated by x -> x + n, 17, 73, 89 and 97 a second descent, and 82 (whose Tate-Shafarevich group has 2-part of
-    order 4) the 2-isogeny of the model translated by x -> x + 82, where one class reduces by hand to two quartics of
+    translated by x -> x + n, 17, 73, 89 and 97 a second descent, and 82 the 2-isogeny of the model translated by
+    x -> x + 82, where one class reduces by hand to two quartics of
     the isogenous curve that a second descent excludes.
   authors:
     - "Joel Cruz Cabrera"
