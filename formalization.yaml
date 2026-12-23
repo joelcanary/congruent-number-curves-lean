@@ -75,12 +75,17 @@ sources:
       - "Joel Cruz Cabrera"
     id: "https://github.com/joelcanary/congruent-numbers-certified"
     type: "web"
-    relationship: "formalizes"
+    location: "lean-mathlib/Torsion.lean."
+    relationship: "adapts"
     author_endorsement: "participated"
     note: >-
       The earlier repository of the same author, with the torsion and the rank criterion (lean-mathlib/Torsion.lean)
       and a Lean certificate of positive rank for each of the 553,177 congruent numbers up to 10^6 in the LMFDB data.
-      This project takes the torsion file to the current Mathlib and adds the bounds of rank at least 2 and 3.
+      The ported proofs are those of lean-mathlib/Torsion.lean: the 2-adic doubling argument and its lemmas,
+      isOfFinAddOrder_iff, isOfFinAddOrder_some_iff, congruentNumber_iff, congruentNumber_iff_rank and
+      rank_ne_zero_of_witness, moved to the current Mathlib and the module system in CongruentNumberCurves/Basic.lean.
+      The certificates of that repository are not used; the rank bounds, the exact ranks and the results for n < 100
+      and n = 113 are new here.
 
   - title: "The L-functions and modular forms database (LMFDB): congruent number curves"
     authors:
@@ -100,7 +105,8 @@ sources:
       CN.MWgroup are the points of the Lean certificate of the lower bound. Versions 2 and 3 prove in Lean the exact
       rank for all 229 values (226 in version 2, the last three, n = 1513, 2329 and 2379, in version 3), so the rank
       is not taken from the LMFDB. Version 4 proves the rank of every E_n with n < 100; the list of congruent numbers
-      below 100 that follows agrees with the LMFDB. That the 229 values are all the n up to 3000 with rank at least
+      below 100 that follows agrees with the LMFDB. Version 5 proves rank 0 for E_113, the rank recorded in CN.rank.
+      That the 229 values are all the n up to 3000 with rank at least
       2 is a claim of the LMFDB and is not proved here. The case files are derived from these data, hence the
       CC BY-SA 4.0 licence of the repository.
 
@@ -156,12 +162,16 @@ sources:
       - "Jakob Dirk Top"
     id: "https://arxiv.org/abs/2105.01450"
     type: "preprint"
-    location: "arXiv:2105.01450 (2021)."
-    relationship: "background"
+    location: "arXiv:2105.01450 (2021), Section 3."
+    relationship: "independently-proves"
     author_endorsement: "not-contacted"
     note: >-
       Section 3 lists 113 among the primes p = 1 mod 8 that are not congruent by the direction of Tunnell's theorem
-      that does not need the Birch and Swinnerton-Dyer conjecture. Version 5 proves it without Tunnell's theorem.
+      that does not need the Birch and Swinnerton-Dyer conjecture, so the result of version 5 (not_congruentNumber_113)
+      is recorded there. The method is different: that direction of Tunnell's theorem rests on the theorem of Coates and Wiles
+      on L-functions and on modular forms of weight 3/2, while
+      version 5 proves it without Tunnell's theorem, by a second descent over Q and Z[i] and a finite check by the
+      kernel.
 
 related_formalizations:
   - title: "joelcanary/congruent-numbers-certified: lean-mathlib/Torsion.lean"

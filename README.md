@@ -37,7 +37,7 @@ Lean and Mathlib 4.35.0). Version 2 (commit `b60153c`) adds the exact ranks for 
 `congruentBelow100`. No conjecture is assumed: neither the Birch and Swinnerton-Dyer conjecture nor Tunnell's
 theorem (which needs it for the converse).
 
-Version 5 proves that `E_113(ℚ)` has rank 0, so that 113 is not a congruent number. For this prime the
+Version 5 (commit `1df51cb`) proves that `E_113(ℚ)` has rank 0, so that 113 is not a congruent number. For this prime the
 second descent of versions 3 and 4 is not enough; it is completed with a second condition over the Gaussian integers
 (see below).
 
