@@ -1,6 +1,7 @@
-import json, sympy as sp
+import json, os, sympy as sp
 from sympy import I
-d=json.load(open(r"C:/Users/meloc/Desktop/trinity/research_notes/Primos 1 mod 8 no congruentes/clases_2_226/certs.json"))
+# certs.json: the tangent certificates (point P0, forms T, S, R, constants c, D) of each cone.
+d=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "certs.json")))
 M,e,a,b,Mp=sp.symbols('M e a b Mp')
 def q1(r,s): return r*(a*a-b*b)-2*s*a*b
 def q2(r,s): return s*(a*a-b*b)+2*r*a*b
