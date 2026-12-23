@@ -27,6 +27,12 @@ with rational sides.
 * `rank_E_below100`, `congruentNumber_below100` (version 4): the rank of `E_n(ℚ)` for every `0 < n < 100`, and so the
   congruent numbers below 100: `n` is congruent if and only if it is one of the 50 numbers of `congruentBelow100`.
   No conjecture is assumed.
+* `rank_E113`, `not_congruentNumber_113` (version 5): `E_113(ℚ)` has rank 0, so 113 is not congruent.
+* `rank_E_le113`, `congruentNumber_le113` (version 6): the rank of `E_n(ℚ)` for every `0 < n ≤ 113`, and so the
+  congruent numbers up to 113, the 57 numbers of `congruentLe113`.
+* `rank_E_prime_below337`, `congruentNumber_prime_below337` (version 6): the rank of `E_p(ℚ)` for every prime
+  `p < 337`, and so the congruent primes below 337: `p ≡ 5, 7 (mod 8)` and `41, 137, 257, 313`. No conjecture is
+  assumed.
 
 Rank is `Module.rank ℤ (E n).Point`.
 -/
@@ -566,6 +572,43 @@ theorem rank_E113 : Module.rank ℤ (E (113 : ℚ)).Point = 0 := by
 
 /-- **113 is not a congruent number.** -/
 theorem not_congruentNumber_113 : ¬congruentNumber 113 := by
+  sorry
+
+/-! ### Version 6: every `n ≤ 113`, and the primes below 337 -/
+
+/-- The rank of `E_n` for `n ≤ 113`. -/
+def rankLe113 (n : ℕ) : ℕ :=
+  if n ∈ [34, 41, 65] then 2
+  else if n ∈ [5, 6, 7, 13, 14, 15, 20, 21, 22, 23, 24, 28, 29, 30, 31, 37, 38, 39, 45, 46, 47, 52, 53, 54, 55, 56, 60, 61, 62, 63, 69, 70, 71, 77, 78, 79, 80, 84, 85, 86, 87, 88, 92, 93, 94, 95, 96, 101, 102, 103, 109, 110, 111, 112] then 1
+  else 0
+
+/-- The congruent numbers up to 113. -/
+def congruentLe113 : List ℕ :=
+  [5, 6, 7, 13, 14, 15, 20, 21, 22, 23, 24, 28, 29, 30, 31, 34, 37, 38, 39, 41, 45, 46, 47, 52, 53, 54, 55, 56, 60, 61, 62, 63, 65, 69, 70, 71, 77, 78, 79, 80, 84, 85, 86, 87, 88, 92, 93, 94, 95, 96, 101, 102, 103, 109, 110, 111, 112]
+
+/-- **The rank of `E_n(ℚ)` for every `0 < n ≤ 113`.** -/
+theorem rank_E_le113 {n : ℕ} (h0 : 0 < n) (h113 : n ≤ 113) :
+    Module.rank ℤ (E (n : ℚ)).Point = rankLe113 n := by
+  sorry
+
+/-- **The congruent numbers up to 113.** -/
+theorem congruentNumber_le113 {n : ℕ} (h0 : 0 < n) (h113 : n ≤ 113) :
+    congruentNumber n ↔ n ∈ congruentLe113 := by
+  sorry
+
+/-- The rank of `E_p` for a prime `p < 337`. -/
+def rankPrimeBelow337 (p : ℕ) : ℕ :=
+  if p ∈ [41, 137, 257, 313] then 2 else if p % 8 = 5 ∨ p % 8 = 7 then 1 else 0
+
+/-- **The rank of `E_p(ℚ)` for every prime `p < 337`.** -/
+theorem rank_E_prime_below337 {p : ℕ} (hp : p.Prime) (h337 : p < 337) :
+    Module.rank ℤ (E (p : ℚ)).Point = rankPrimeBelow337 p := by
+  sorry
+
+/-- **The congruent primes below 337**: a prime `p < 337` is congruent if and only if `p ≡ 5, 7 (mod 8)` or `p` is one
+of 41, 137, 257 and 313. -/
+theorem congruentNumber_prime_below337 {p : ℕ} (hp : p.Prime) (h337 : p < 337) :
+    congruentNumber p ↔ p % 8 = 5 ∨ p % 8 = 7 ∨ p ∈ [41, 137, 257, 313] := by
   sorry
 
 end CongruentNumberCurves
