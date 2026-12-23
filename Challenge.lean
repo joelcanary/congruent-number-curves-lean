@@ -10,7 +10,7 @@ module
 public import Mathlib
 
 /-!
-# Congruent-number curves: torsion, rank and certified lower bounds
+# Exact ranks of congruent number curves: all n ≤ 113 and all primes below 337, without BSD
 
 For a rational `n`, `E_n` is the elliptic curve `y² = x³ - n² x` over `ℚ`, and `(E n).Point` is Mathlib's group of its
 rational points (with the point at infinity). A natural number `n` is *congruent* if it is the area of a right triangle

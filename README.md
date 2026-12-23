@@ -1,4 +1,4 @@
-# Congruent-number curves: torsion, the rank criterion, and exact ranks
+# Exact ranks of congruent number curves: all n ≤ 113 and all primes below 337, without BSD
 
 Lean 4 proofs, with Mathlib, about the curves `E_n : y² = x³ − n²x` over `ℚ`. A natural number `n` is *congruent* if
 it is the area of a right triangle with rational sides.

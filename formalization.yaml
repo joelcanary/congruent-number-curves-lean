@@ -3,7 +3,7 @@
 version: "v0.4"
 
 project:
-  name: "Congruent-number curves: torsion, the rank criterion, and exact ranks 2 and 3"
+  name: "Exact ranks of congruent number curves: all n ≤ 113 and all primes below 337, without BSD"
   description: >-
     For a rational number n, E_n is the elliptic curve y^2 = x^3 - n^2 x over the rationals; a natural number n is
     congruent if it is the area of a right triangle with rational sides. This project proves, with Mathlib's group
