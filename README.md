@@ -13,9 +13,12 @@ it is the area of a right triangle with rational sides.
 | `rank E_n(ℚ) = 2` (`= 3` for `n = 1254, 2605, 2774`) for all 229 of those values | `CongruentNumberCurves.rank_E<n>` | `CongruentNumberCurves/RankV2/ExactRankE.lean`, `ExactRankSha.lean`, `ExactRank2379.lean` |
 | The rank of `E_n(ℚ)` for every `0 < n < 100` | `CongruentNumberCurves.rank_E_below100` | `CongruentNumberCurves/RankV2/RankBelow100.lean` |
 | For `0 < n < 100`: `n` is congruent ⟺ `n` is one of the 50 numbers `5, 6, 7, 13, …, 95, 96` | `CongruentNumberCurves.congruentNumber_below100` | `CongruentNumberCurves/RankV2/RankBelow100.lean` |
+| `rank E_113(ℚ) = 0` | `CongruentNumberCurves.rank_E113` | `CongruentNumberCurves/RankV2/Rank113.lean` |
+| `113` is not a congruent number | `CongruentNumberCurves.not_congruentNumber_113` | `CongruentNumberCurves/RankV2/Rank113.lean` |
 
-In all, 466 theorems: the three general results, 232 lower bounds (229 of rank ≥ 2 and 3 of rank ≥ 3) for 229
-distinct values of `n`, 229 exact ranks, and the two theorems of version 4 for `n < 100`. The three values of rank 3 are among the 229.
+In all, 468 theorems: the three general results, 232 lower bounds (229 of rank ≥ 2 and 3 of rank ≥ 3) for 229
+distinct values of `n`, 229 exact ranks, the two theorems of version 4 for `n < 100`, and the two of version 5 for
+`n = 113`. The three values of rank 3 are among the 229.
 
 These 229 values of `n` are **all** the `n ≤ 3000` whose curve has rank at least 2 in the
 [LMFDB](https://www.lmfdb.org/) congruent-number data (computed by R. Rathbun), and the points are the generators listed
@@ -33,6 +36,10 @@ Lean and Mathlib 4.35.0). Version 2 (commit `b60153c`) adds the exact ranks for 
 `E_n(ℚ)` is proved for each of them, and so the congruent numbers below 100 are exactly the 50 listed in
 `congruentBelow100`. No conjecture is assumed: neither the Birch and Swinnerton-Dyer conjecture nor Tunnell's
 theorem (which needs it for the converse).
+
+Version 5 proves that `E_113(ℚ)` has rank 0, so that 113 is not a congruent number. For this prime the
+second descent of versions 3 and 4 is not enough; it is completed with a second condition over the Gaussian integers
+(see below).
 
 ## What is not proved
 
@@ -106,6 +113,25 @@ finite generation of `E_n(ℚ)` is taken from M. Stoll's formalization of the Mo
   binary quadratic forms up to a common factor dividing 656, and every such factor fails at the real place or
   modulo 64. The image is a group, so `−2, 41, 82`, which are `−1` times a class of the 2-torsion, are excluded too.
 
+**`n = 113` (version 5).** `113` is a prime `≡ 1 (mod 16)`. On `E′ : y² = x³ + 4·113²x` the local conditions leave
+the classes `2, 113, 226`, and each is excluded by showing that its quartic `N² = d M⁴ + d m² e⁴` (`m = 226/d`) has no
+solution with `M, e` coprime (`RankV2/Rank113/`, from the scripts in [`scripts/rank113/`](scripts/rank113)).
+
+* `d = 113` (`ClassD113.lean`): the conic `X² + Y² = 113 Z²` is parametrized from `(7, 8)`, and eight of the sixteen
+  cases have no solution modulo 4; the other eight reduce to two. In each, the tangent form `T` (linear in the
+  variables) is `κ u²` with `κ` one of `±1, ±2, ±113, ±226`, by a descent on `|T|`, and with this condition the cases
+  have no solution modulo 32.
+* `d = 2` and `d = 226` (`ClassD2.lean`, `ClassD226.lean`): here the parametrization over `ℚ` alone did not give a
+  contradiction modulo the prime powers we tried, outside Lean. In each remaining case the quartic gives two
+  identities `T·S = c·R²`, one over `ℤ` and one over `ℤ[i]`, with `T, S, R` linear forms and `c` a fixed constant. A
+  prime that divides `T`, `S` and `R` divides `226` (`ConeDet.lean`), so `T` and `S` are each a square times a square
+  class (`ClassLemma.lean`): `±1, ±2, ±113, ±226` over `ℤ`, and over `ℤ[i]` a unit times a product of distinct
+  factors among `1 + i`, `7 + 8i`, `7 − 8i`, where `113 = (7 + 8i)(7 − 8i)`. With both conditions there is no solution
+  modulo `113²` for `d = 2` or modulo `64` for `d = 226`; the kernel checks this, for `d = 226` one residue of `a` at a
+  time.
+
+So the image on `E′` is trivial, on `E` it is the 2-torsion, and the rank is `2 + 0 − 2 = 0`.
+
 ## Sources and related work
 
 * The LMFDB Collaboration, *The L-functions and modular forms database*, congruent number curves
@@ -147,6 +173,11 @@ finite generation of `E_n(ℚ)` is taken from M. Stoll's formalization of the Mo
   *On the equation Y² = X(X² + p)*, Math. Comp. 42 (1984), 257–264,
   [doi:10.1090/S0025-5718-1984-0726003-4](https://doi.org/10.1090/S0025-5718-1984-0726003-4), here without Gaussian
   integers: the conic is parametrized directly.
+* That 113 is not a congruent number is known. N. Bruin and B. Hemenway, *On congruent primes and class numbers of
+  imaginary quadratic fields*, Acta Arith. 159 (2013), 63–87, [doi:10.4064/aa159-1-4](https://doi.org/10.4064/aa159-1-4),
+  give an algebraic criterion of non-congruence for primes `p ≡ 1 (mod 8)`, by a second descent on the isogenous curve
+  and the Cassels–Tate pairing. Version 5 does not use the pairing: only a second descent over `ℚ` and `ℤ[i]` and a
+  finite check.
 
 ## How it was written
 
@@ -158,7 +189,11 @@ computes is trusted, the Lean kernel checks every point and every certificate. F
 descent are written by [`scripts/gen_second_descent.py`](scripts/gen_second_descent.py), and Lean checks each of them
 again. For version 4 the files are written by the scripts named above; the reduction and the second descent for
 `n = 82` were written by hand (in `scripts/T82b.lean.in`, `T82c.lean.in` and `t82_body.lean.in`, which `gen_82.py` copies), and
-the local conditions and descents were first tried numerically, outside Lean. It has not had a separate human review.
+the local conditions and descents were first tried numerically, outside Lean. For version 5 the files of
+`RankV2/Rank113/` are written by [`scripts/assemble_rank113.py`](scripts/assemble_rank113.py) from the inputs in
+`scripts/rank113/`: the checks modulo 32, `113²` and 64 and their cases are generated (`gen_class113.py`,
+`gen_class2.py`, `gen226.py`, `gen_cd.py`), the square-class lemmas and the glue were written as Lean proofs. It has
+not had a separate human review.
 
 ## Build
 

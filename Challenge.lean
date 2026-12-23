@@ -558,4 +558,14 @@ theorem congruentNumber_below100 {n : ℕ} (h0 : 0 < n) (h100 : n < 100) :
     congruentNumber n ↔ n ∈ congruentBelow100 := by
   sorry
 
+/-! ### Version 5: `n = 113` -/
+
+/-- **The rank of `E_113(ℚ)` is 0.** -/
+theorem rank_E113 : Module.rank ℤ (E (113 : ℚ)).Point = 0 := by
+  sorry
+
+/-- **113 is not a congruent number.** -/
+theorem not_congruentNumber_113 : ¬congruentNumber 113 := by
+  sorry
+
 end CongruentNumberCurves
