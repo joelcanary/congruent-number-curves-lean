@@ -22,3 +22,5 @@ public import CongruentNumberCurves.RankV2.ExactRankSha
 public import CongruentNumberCurves.RankV2.ExactRank2379
 public import CongruentNumberCurves.RankV2.RankBelow100
 public import CongruentNumberCurves.RankV2.Rank113
+public import CongruentNumberCurves.RankV2.RankLe113
+public import CongruentNumberCurves.RankV2.PrimesBelow337
