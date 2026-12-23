@@ -1,0 +1,126 @@
+/-! ## Assembly: the quartic of the class `d = 113` has no point -/
+
+theorem T113_eq : T113 = LL113.map (fun q => (q.1, q.2.1, q.2.2.1)) := by decide +kernel
+theorem KL_eq_m1 : KL = KKm1.map (·.1) := by decide +kernel
+theorem KL_eq_m113 : KL = KKm113.map (·.1) := by decide +kernel
+
+theorem even_of_coprime {x y : ℤ} (h : IsCoprime x y) : ¬((2 : ℤ) ∣ x ∧ (2 : ℤ) ∣ y) := by
+  simpa using not_both_dvd Nat.prime_two h
+
+/-- **The class `d = 113`.** `N² = 113·M⁴ + 452·e⁴` has no solution with `M, e` coprime. -/
+theorem no_quart113_d113 {M e N : ℤ} (hMe : IsCoprime M e)
+    (hN : N * N = 113 * (M * M * (M * M)) + 452 * (e * e * (e * e))) : False := by
+  obtain ⟨a, b, hab, hcase⟩ := reduce113 hMe hN
+  obtain ⟨δ, w, hδ, hA⟩ := A_class hMe hN
+  obtain ⟨t1, r, s, a1, b1, hT, hab1, h1', h2'⟩ := cover hMe hδ hA
+  rw [T113_eq, List.mem_map] at hT
+  obtain ⟨⟨t1', r', s', m⟩, hq, hq'⟩ := hT
+  simp only [Prod.mk.injEq] at hq'
+  obtain ⟨e1, e2, e3⟩ := hq'
+  subst e1 e2 e3
+  have hL : ∃ p ∈ LL113.map (fun q => (q.1, q.2.2.2)),
+      bit p.2 (res 32 (p.1 * (M + e)) * 32 + res 32 (p.1 * e)) = true := by
+    refine ⟨_, List.mem_map.mpr ⟨_, hq, rfl⟩, ?_⟩
+    exact lj_of_ok ljOk_113 hq hab1 h1' h2'
+  rcases hcase with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · obtain ⟨κ, u, hκ, hTu⟩ := TA_m1 hab h1 h2
+    rw [KL_eq_m1, List.mem_map] at hκ
+    obtain ⟨⟨κ', mm⟩, hk, hk2⟩ := hκ
+    simp only at hk2
+    subst hk2
+    have hb := km_of_ok kmOk_m1 hk hTu
+      (show (0 : ℤ) * M + 0 * a + 0 * b = 0 * κ' * 0 * 0 by ring)
+    exact no_tuple check_m1 (even_of_coprime hab) (even_of_coprime hMe) h1 h2
+      ⟨mm, List.mem_map.mpr ⟨_, hk, rfl⟩, hb.1, hb.2⟩ hL
+  · obtain ⟨κ, u, v, hκ, hTu, hSv⟩ := TA_m113 hab h1 h2
+    rw [KL_eq_m113, List.mem_map] at hκ
+    obtain ⟨⟨κ', mm⟩, hk, hk2⟩ := hκ
+    simp only at hk2
+    subst hk2
+    have hb := km_of_ok kmOk_m113 hk hTu hSv
+    exact no_tuple check_m113 (even_of_coprime hab) (even_of_coprime hMe) h1 h2
+      ⟨mm, List.mem_map.mpr ⟨_, hk, rfl⟩, hb.1, hb.2⟩ hL
+
+
+/-! ## Rank of `E_113`, given the classes `d = 2` and `d = 226`
+
+The same assembly as `ExactRankSD` for `n = 97`. The classes `2` and `226` enter as hypotheses
+until their proofs are written. -/
+
+section rank
+
+open RankCertificates CongruentNumberCurves.RankV2 CongruentNumberCurves.RankV2.ExactRankSha
+
+/-- The quartic of the class `d = 2`. -/
+def Class2 : Prop := ∀ M e N : Int, IsCoprime M e →
+  N * N = 2 * (M * M * (M * M)) + 2 * (113 * 113) * (e * e * (e * e)) → False
+
+/-- The quartic of the class `d = 226`. -/
+def Class226 : Prop := ∀ M e N : Int, IsCoprime M e →
+  N * N = 226 * (M * M * (M * M)) + 226 * (1 * 1) * (e * e * (e * e)) → False
+
+theorem primes_113 : ∀ p ∈ [2, 113], p.Prime := by
+  intro p hp
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl | rfl <;> norm_num
+
+set_option maxHeartbeats 1000000 in
+/-- On `E'` the image is `{1}`. -/
+theorem image_eq_113 (c2 : Class2) (c226 : Class226) :
+    twoIsogenyImage 0 (4 * (113 : ℚ) ^ 2) = {1} := by
+  have hb : (4 * (113 : ℚ) ^ 2) = (((226 : ℕ) : ℤ) ^ 2 : ℤ) := by norm_num
+  have hneg : ∀ c : ℚ, c < 0 → rationalSquareClass c ∉ twoIsogenyImage 0 (4 * (113 : ℚ) ^ 2) :=
+    fun c hc => not_mem_of_neg (by norm_num) hc
+  have h2 : rationalSquareClass 2 ∉ twoIsogenyImage 0 (4 * (113 : ℚ) ^ 2) := by
+    have := not_mem_of_quartic (n := 113) (d := 2) (m := 113) (by norm_num) (by norm_num)
+      (by exact_mod_cast class_ne_one (m := 2) (p := 2) (by norm_num) (by decide) (by norm_num))
+      (fun M e N hMe h => c2 M e N hMe (by linear_combination h))
+    exact_mod_cast this
+  have h113 : rationalSquareClass 113 ∉ twoIsogenyImage 0 (4 * (113 : ℚ) ^ 2) := by
+    have := not_mem_of_quartic (n := 113) (d := 113) (m := 2) (by norm_num) (by norm_num)
+      (by exact_mod_cast class_ne_one (m := 113) (p := 113) (by norm_num) (by decide) (by norm_num))
+      (fun M e N hMe h => no_quart113_d113 hMe (N := N) (by linear_combination h))
+    exact_mod_cast this
+  have h226 : rationalSquareClass 226 ∉ twoIsogenyImage 0 (4 * (113 : ℚ) ^ 2) := by
+    have := not_mem_of_quartic (n := 113) (d := 226) (m := 1) (by norm_num) (by norm_num)
+      (by exact_mod_cast class_ne_one (m := 226) (p := 2) (by norm_num) (by decide) (by norm_num))
+      (fun M e N hMe h => c226 M e N hMe (by linear_combination h))
+    exact_mod_cast this
+  apply Set.Subset.antisymm
+  · intro q hq
+    rw [hb] at hq
+    obtain ⟨code, hc, rfl⟩ := image_mem_mask primes_113 (by decide) (N := 226) (by norm_num) hq
+    rw [← hb] at hq
+    norm_num at hc
+    generalize twoIsogenyImage 0 (4 * (113 : ℚ) ^ 2) = H' at hq hneg h2 h113 h226
+    interval_cases code <;> norm_num [maskQ, columnsZ] at hq <;> first
+      | (norm_num [maskQ, columnsZ]; done)
+      | exact absurd hq h2 | exact absurd hq h113 | exact absurd hq h226
+      | exact absurd hq (hneg _ (by norm_num))
+  · rintro q rfl
+    exact ⟨0, rfl⟩
+
+/-- `E_113` has rank 0, given the classes `2` and `226`. -/
+theorem hasExactRank_E113 (c2 : Class2) (c226 : Class226) :
+    HasExactRank (twoTorsionModel 0 (-(113 : ℚ) ^ 2)) 0 := by
+  have : (twoTorsionModel 0 (-(113 : ℚ) ^ 2)).IsElliptic :=
+    model_isElliptic (by norm_num) (by norm_num)
+  have cE := image_card_of_checkSide (b := -(113 : ℚ) ^ 2) (N := 113)
+    (bZ := -((113 * 113 : ℕ) : ℤ)) (by norm_num) (Or.inr (by norm_num))
+    (P := [113]) (valid := validE 113 [113]) (fun hP r hv => validE_sound hP hv)
+    (rows := [.charVal 113 false, .two])
+    (gens := [⟨-113, 0, 1, 1, 3⟩, ⟨0, 0, 1, 113, 1⟩])
+    (by decide +kernel)
+  refine hasExactRank_of_twoIsogeny_image_cardinalities 0 (-(113 : ℚ) ^ 2) 0 2 0 ⟨cE, ?_⟩ rfl
+  have h1 : (-2 * (0 : ℚ)) = 0 := by ring
+  have h2 : ((0 : ℚ) ^ 2 - 4 * -(113 : ℚ) ^ 2) = 4 * (113 : ℚ) ^ 2 := by ring
+  rw [h1, h2, image_eq_113 c2 c226]
+  simp
+
+/-- **`E_113` has rank 0**, given the classes `2` and `226`: `113` is not a congruent number. -/
+theorem rank_E113 (c2 : Class2) (c226 : Class226) :
+    Module.rank ℤ (E (113 : ℚ)).Point = 0 :=
+  rank_E_eq_of_scale 113 1 (by norm_num) (by norm_num) (by norm_num) (hasExactRank_E113 c2 c226)
+
+end rank
+

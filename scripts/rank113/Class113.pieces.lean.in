@@ -1,0 +1,411 @@
+
+
+/-! ## Step 2: the cover -/
+
+/-- `(t₁, r, s)` for the four classes `δ` and every `t₁ ∣ 2δ` (same order as `LL113`). -/
+def T113 : List (Int × Int × Int) :=
+  [(1, 1, 0), (-1, 1, 0), (2, 1, 0), (-2, 1, 0), (1, 1, 1), (-1, 1, 1), (2, 1, 1), (-2, 1, 1), (4, 1, 1), (-4, 1, 1), (1, 7, 8), (-1, 7, 8), (2, 7, 8), (-2, 7, 8), (113, 7, 8), (-113, 7, 8), (226, 7, 8), (-226, 7, 8), (1, 15, 1), (-1, 15, 1), (2, 15, 1), (-2, 15, 1), (4, 15, 1), (-4, 15, 1), (113, 15, 1), (-113, 15, 1), (226, 15, 1), (-226, 15, 1), (452, 15, 1), (-452, 15, 1)]
+
+theorem p2_cover_rs {M e w r s : ℤ} (hMe : IsCoprime M e) (hd : 0 < r * r + s * s)
+    (hA : (M + e) * (M + e) + e * e = (r * r + s * s) * (w * w)) :
+    ∃ t1 a1 b1 : ℤ, t1 ≠ 0 ∧ t1 ∣ 2 * (r * r + s * s) ∧ ¬((2 : ℤ) ∣ a1 ∧ (2 : ℤ) ∣ b1) ∧
+      t1 * (M + e) = q1 r s a1 b1 ∧ t1 * e = q2 r s a1 b1 := by
+  have hX : ¬(M + e = 0 ∧ e = 0) := by
+    rintro ⟨h1, h2⟩
+    have hM : M = 0 := by linarith
+    rw [hM, h2] at hMe
+    exact not_isCoprime_zero_zero hMe
+  obtain ⟨a1, b1, hab, hq⟩ := param (r := r) (s := s) (Z := w) hA hX
+  have hc : IsCoprime (M + e) e := by
+    obtain ⟨u, v, huv⟩ := hMe
+    exact ⟨u, v - u, by linear_combination huv⟩
+  obtain ⟨t, h1, h2⟩ := proportional hc hq
+  have ht : t ∣ 2 * (r * r + s * s) := t_dvd hab ⟨M + e, h1⟩ ⟨e, h2⟩
+  have ht0 : t ≠ 0 := by
+    rintro rfl
+    exact q_not_both_zero hd hab ⟨by rw [h1]; ring, by rw [h2]; ring⟩
+  have h2ab := not_both_dvd Nat.prime_two hab
+  push_cast at h2ab
+  exact ⟨t, a1, b1, ht0, ht, h2ab, h1.symm, h2.symm⟩
+
+theorem cover {M e δ w : ℤ} (hMe : IsCoprime M e) (hδ : δ = 1 ∨ δ = 2 ∨ δ = 113 ∨ δ = 226)
+    (hA : (M + e) * (M + e) + e * e = δ * (w * w)) :
+    ∃ t1 r s a1 b1 : ℤ, (t1, r, s) ∈ T113 ∧ ¬((2 : ℤ) ∣ a1 ∧ (2 : ℤ) ∣ b1) ∧
+      t1 * (M + e) = q1 r s a1 b1 ∧ t1 * e = q2 r s a1 b1 := by
+  rcases hδ with rfl | rfl | rfl | rfl
+  · obtain ⟨t1, a1, b1, -, htd, hab, h1, h2⟩ :=
+      p2_cover_rs (M := M) (e := e) (w := w) (r := 1) (s := 0) hMe (by norm_num) (by linear_combination hA)
+    obtain ⟨htd', hte⟩ := divisor_cases (k := 2) (by have := htd; norm_num at this ⊢; exact this)
+      (by norm_num)
+    rw [show Nat.divisors 2 = {1, 2} from by decide +kernel] at htd'
+    simp only [Finset.mem_insert, Finset.mem_singleton] at htd'
+    refine ⟨t1, 1, 0, a1, b1, ?_, hab, h1, h2⟩
+    rcases htd' with hy | hy <;> rw [hy] at hte <;> push_cast at hte <;> rcases hte with rfl | rfl <;>
+      decide
+  · obtain ⟨t1, a1, b1, -, htd, hab, h1, h2⟩ :=
+      p2_cover_rs (M := M) (e := e) (w := w) (r := 1) (s := 1) hMe (by norm_num) (by linear_combination hA)
+    obtain ⟨htd', hte⟩ := divisor_cases (k := 4) (by have := htd; norm_num at this ⊢; exact this)
+      (by norm_num)
+    rw [show Nat.divisors 4 = {1, 2, 4} from by decide +kernel] at htd'
+    simp only [Finset.mem_insert, Finset.mem_singleton] at htd'
+    refine ⟨t1, 1, 1, a1, b1, ?_, hab, h1, h2⟩
+    rcases htd' with hy | hy | hy <;> rw [hy] at hte <;> push_cast at hte <;> rcases hte with rfl | rfl <;>
+      decide
+  · obtain ⟨t1, a1, b1, -, htd, hab, h1, h2⟩ :=
+      p2_cover_rs (M := M) (e := e) (w := w) (r := 7) (s := 8) hMe (by norm_num) (by linear_combination hA)
+    obtain ⟨htd', hte⟩ := divisor_cases (k := 226) (by have := htd; norm_num at this ⊢; exact this)
+      (by norm_num)
+    rw [show Nat.divisors 226 = {1, 2, 113, 226} from by decide +kernel] at htd'
+    simp only [Finset.mem_insert, Finset.mem_singleton] at htd'
+    refine ⟨t1, 7, 8, a1, b1, ?_, hab, h1, h2⟩
+    rcases htd' with hy | hy | hy | hy <;> rw [hy] at hte <;> push_cast at hte <;> rcases hte with rfl | rfl <;>
+      decide
+  · obtain ⟨t1, a1, b1, -, htd, hab, h1, h2⟩ :=
+      p2_cover_rs (M := M) (e := e) (w := w) (r := 15) (s := 1) hMe (by norm_num) (by linear_combination hA)
+    obtain ⟨htd', hte⟩ := divisor_cases (k := 452) (by have := htd; norm_num at this ⊢; exact this)
+      (by norm_num)
+    rw [show Nat.divisors 452 = {1, 2, 4, 113, 226, 452} from by decide +kernel] at htd'
+    simp only [Finset.mem_insert, Finset.mem_singleton] at htd'
+    refine ⟨t1, 15, 1, a1, b1, ?_, hab, h1, h2⟩
+    rcases htd' with hy | hy | hy | hy | hy | hy <;> rw [hy] at hte <;> push_cast at hte <;> rcases hte with rfl | rfl <;>
+      decide
+
+/-! ## Step 3: the square class of the tangent -/
+
+def KL : List ℤ := [1, -1, 2, -2, 113, -113, 226, -226]
+
+theorem p3_prime113 : Prime (113 : ℤ) := Int.prime_iff_natAbs_prime.mpr (by norm_num)
+
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- `p·κ = κ'·w²` for `p ∈ {2, 113}`. -/
+theorem p3_red_ok (p k : ℤ) (hp : p = 2 ∨ p = 113) (hk : k ∈ KL) :
+    ∃ k' w : ℤ, k' ∈ KL ∧ p * k = k' * w * w := by
+  simp only [KL, List.mem_cons, List.not_mem_nil, or_false] at hk
+  rcases hp with rfl | rfl <;> rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+  first
+  | (refine ⟨1, 2, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+  | (refine ⟨-1, 2, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+  | (refine ⟨2, 1, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+  | (refine ⟨-2, 1, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+  | (refine ⟨113, 1, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+  | (refine ⟨-113, 1, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+  | (refine ⟨226, 1, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+  | (refine ⟨-226, 1, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+  | (refine ⟨113, 2, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+  | (refine ⟨-113, 2, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+  | (refine ⟨1, 113, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+  | (refine ⟨-1, 113, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+  | (refine ⟨2, 113, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+  | (refine ⟨-2, 113, ?_, ?_⟩ <;> norm_num [KL] <;> done)
+
+/-- A prime dividing `T` and `S` divides `R` (`c` is squarefree). -/
+theorem p3_dvdR {c T S R : ℤ} {p : ℕ} (hc : c = 1 ∨ c = 113) (hp : p.Prime) (hT : (p : ℤ) ∣ T)
+    (hS : (p : ℤ) ∣ S) (h : T * S = c * (R * R)) : (p : ℤ) ∣ R := by
+  have hpZ : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
+  by_contra hR
+  have h1 : IsCoprime (p : ℤ) R := (Prime.coprime_iff_not_dvd hpZ).mpr hR
+  have hcR : IsCoprime ((p : ℤ) * p) (R * R) := (h1.mul_left h1).mul_right (h1.mul_left h1)
+  have hd : (p : ℤ) * p ∣ c := hcR.dvd_of_dvd_mul_right (by rw [← h]; exact mul_dvd_mul hT hS)
+  rcases hc with rfl | rfl
+  · exact hpZ.not_isUnit (isUnit_of_mul_isUnit_left (isUnit_of_dvd_one hd))
+  · have h113 : (p : ℤ) ∣ ((113 : ℕ) : ℤ) := (dvd_mul_right _ _).trans hd
+    have hp113 : p = 113 :=
+      (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp (Int.natCast_dvd_natCast.mp h113)
+    subst hp113
+    have := Int.le_of_dvd (by norm_num) hd
+    norm_num at this
+
+/-- Not coprime: a common prime factor. -/
+theorem p3_common {T S : ℤ} (h : ¬IsCoprime T S) :
+    ∃ p : ℕ, p.Prime ∧ (p : ℤ) ∣ T ∧ (p : ℤ) ∣ S := by
+  rw [Int.isCoprime_iff_gcd_eq_one] at h
+  obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd h
+  have hpd' : (p : ℤ) ∣ (Int.gcd T S : ℤ) := Int.natCast_dvd_natCast.mpr hpd
+  exact ⟨p, hp, hpd'.trans (Int.gcd_dvd_left T S), hpd'.trans (Int.gcd_dvd_right T S)⟩
+
+/-- The coprime case. -/
+theorem p3_base {c T S R : ℤ} (hc : c = 1 ∨ c = 113) (hT : T ≠ 0) (hcop : IsCoprime T S)
+    (h : T * S = c * (R * R)) :
+    ∃ κ u v : ℤ, κ ∈ KL ∧ T = κ * u * u ∧ (c = 1 → S = κ * v * v) := by
+  rcases hc with rfl | rfl
+  · obtain ⟨x, hx⟩ := Int.sq_of_gcd_eq_one (Int.isCoprime_iff_gcd_eq_one.mp hcop)
+      (show T * S = R ^ 2 by rw [h]; ring)
+    obtain ⟨y, hy⟩ := Int.sq_of_gcd_eq_one (Int.isCoprime_iff_gcd_eq_one.mp hcop.symm)
+      (show S * T = R ^ 2 by rw [mul_comm, h]; ring)
+    have hx0 : x ≠ 0 := by
+      rintro rfl
+      apply hT
+      rcases hx with hx | hx <;> rw [hx] <;> ring
+    rcases hx with hx | hx <;> rcases hy with hy | hy
+    · exact ⟨1, x, y, by simp [KL], by rw [hx]; ring, fun _ => by rw [hy]; ring⟩
+    · have hxy : (x * y) * (x * y) = 0 := by
+        rw [hx, hy] at h
+        nlinarith [mul_self_nonneg (x * y), mul_self_nonneg R]
+      have hy0 : y = 0 := (mul_eq_zero.mp (mul_self_eq_zero.mp hxy)).resolve_left hx0
+      exact ⟨1, x, 0, by simp [KL], by rw [hx]; ring, fun _ => by rw [hy, hy0]; ring⟩
+    · have hxy : (x * y) * (x * y) = 0 := by
+        rw [hx, hy] at h
+        nlinarith [mul_self_nonneg (x * y), mul_self_nonneg R]
+      have hy0 : y = 0 := (mul_eq_zero.mp (mul_self_eq_zero.mp hxy)).resolve_left hx0
+      exact ⟨-1, x, 0, by simp [KL], by rw [hx]; ring, fun _ => by rw [hy, hy0]; ring⟩
+    · exact ⟨-1, x, y, by simp [KL], by rw [hx]; ring, fun _ => by rw [hy]; ring⟩
+  · rcases p3_prime113.dvd_or_dvd (show (113 : ℤ) ∣ T * S from ⟨R * R, h⟩) with
+      ⟨T1, hT1⟩ | ⟨S1, hS1⟩
+    · have h1 : T1 * S = R ^ 2 := mul_left_cancel₀ (show (113 : ℤ) ≠ 0 by norm_num) (by
+        rw [hT1] at h; linear_combination h)
+      have hc1 : IsCoprime T1 S := by rw [hT1] at hcop; exact hcop.of_mul_left_right
+      obtain ⟨x, hx | hx⟩ := Int.sq_of_gcd_eq_one (Int.isCoprime_iff_gcd_eq_one.mp hc1) h1
+      · exact ⟨113, x, 0, by simp [KL], by rw [hT1, hx]; ring, fun h => by norm_num at h⟩
+      · exact ⟨-113, x, 0, by simp [KL], by rw [hT1, hx]; ring, fun h => by norm_num at h⟩
+    · have h1 : T * S1 = R ^ 2 := mul_left_cancel₀ (show (113 : ℤ) ≠ 0 by norm_num) (by
+        rw [hS1] at h; linear_combination h)
+      have hc1 : IsCoprime T S1 := by rw [hS1] at hcop; exact hcop.of_mul_right_right
+      obtain ⟨x, hx | hx⟩ := Int.sq_of_gcd_eq_one (Int.isCoprime_iff_gcd_eq_one.mp hc1) h1
+      · exact ⟨1, x, 0, by simp [KL], by rw [hx]; ring, fun h => by norm_num at h⟩
+      · exact ⟨-1, x, 0, by simp [KL], by rw [hx]; ring, fun h => by norm_num at h⟩
+
+/-- Descent on `|T|`. -/
+theorem p3_desc {c : ℤ} (hc : c = 1 ∨ c = 113) : ∀ (n : ℕ) (T S R : ℤ), T.natAbs = n →
+    T ≠ 0 → T * S = c * (R * R) →
+    (∀ p : ℕ, p.Prime → (p : ℤ) ∣ T → (p : ℤ) ∣ S → (p : ℤ) ∣ R → p = 2 ∨ p = 113) →
+    ∃ κ u v : ℤ, κ ∈ KL ∧ T = κ * u * u ∧ (c = 1 → S = κ * v * v) := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  intro T S R hn hT h hP
+  by_cases hcop : IsCoprime T S
+  · exact p3_base hc hT hcop h
+  · obtain ⟨p, hp, hpT, hpS⟩ := p3_common hcop
+    have hpR := p3_dvdR hc hp hpT hpS h
+    have hp2 := hP p hp hpT hpS hpR
+    obtain ⟨T', rfl⟩ := hpT
+    obtain ⟨S', rfl⟩ := hpS
+    obtain ⟨R', rfl⟩ := hpR
+    have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
+    have h' : T' * S' = c * (R' * R') :=
+      mul_left_cancel₀ (mul_ne_zero hp0 hp0) (by linear_combination h)
+    have hT' : T' ≠ 0 := by rintro rfl; simp at hT
+    have hlt : T'.natAbs < n := by
+      rw [← hn, Int.natAbs_mul, Int.natAbs_natCast]
+      have := hp.two_le
+      have := Int.natAbs_pos.mpr hT'
+      nlinarith
+    obtain ⟨κ, u, v, hκ, hu, hv⟩ := ih _ hlt T' S' R' rfl hT' h'
+      (fun q hq h1 h2 h3 => hP q hq (dvd_mul_of_dvd_right h1 _) (dvd_mul_of_dvd_right h2 _)
+        (dvd_mul_of_dvd_right h3 _))
+    obtain ⟨κ', w, hκ', hw⟩ := p3_red_ok (p : ℤ) κ (by rcases hp2 with rfl | rfl <;> norm_num) hκ
+    refine ⟨κ', w * u, w * v, hκ', ?_, fun h1 => ?_⟩
+    · rw [hu]; linear_combination u * u * hw
+    · rw [hv h1]; linear_combination v * v * hw
+
+/-- A prime dividing `D·a` and `D·b`, with `a, b` coprime, divides `D`. -/
+theorem p3_det {a b D : ℤ} {p : ℕ} (hab : IsCoprime a b) (ha : (p : ℤ) ∣ D * a)
+    (hb : (p : ℤ) ∣ D * b) : (p : ℤ) ∣ D := by
+  obtain ⟨u, v, huv⟩ := hab
+  have : D = u * (D * a) + v * (D * b) := by linear_combination (-D) * huv
+  rw [this]
+  exact dvd_add (dvd_mul_of_dvd_right ha _) (dvd_mul_of_dvd_right hb _)
+
+theorem TA_m1 {a b M e : ℤ} (hab : IsCoprime a b) (h1 : -1 * M * M = q1 7 8 a b)
+    (h2 : 2 * -1 * e * e = q2 7 8 a b) :
+    ∃ κ u : ℤ, κ ∈ KL ∧ -8 * M + 115 * a + -309 * b = κ * u * u := by
+  unfold q1 at h1
+  unfold q2 at h2
+  have hTS : (-8 * M + 115 * a + -309 * b) * (8 * M + 115 * a + -309 * b) =
+      113 * ((-11 * a + 29 * b) * (-11 * a + 29 * b)) := by linear_combination 64 * h1
+  by_cases hT : -8 * M + 115 * a + -309 * b = 0
+  · exfalso
+    have hR : -11 * a + 29 * b = 0 := by
+      rw [hT, zero_mul] at hTS
+      exact mul_self_eq_zero.mp (by linarith)
+    have hq : 1682 * (e * e) + 10226 * (a * a) = 0 := by
+      linear_combination (-841) * h2 + (-318 * a + 232 * b) * hR
+    have ha0 : a = 0 := mul_self_eq_zero.mp (by nlinarith [mul_self_nonneg e, mul_self_nonneg a])
+    have hb0 : b = 0 := by rw [ha0] at hR; linarith
+    rw [ha0, hb0] at hab
+    exact not_isCoprime_zero_zero hab
+  · obtain ⟨κ, u, -, hκ, hu, -⟩ := p3_desc (c := 113) (Or.inr rfl) _ _ _ _ rfl hT hTS
+      (fun p hp hpT hpS hpR => by
+        have ha : (p : ℤ) ∣ 1024 * a := by
+          rw [show 1024 * a = -232 * (-8 * M + 115 * a + -309 * b) +
+              -232 * (8 * M + 115 * a + -309 * b) + -4944 * (-11 * a + 29 * b) by ring]
+          exact dvd_add (dvd_add (dvd_mul_of_dvd_right hpT _) (dvd_mul_of_dvd_right hpS _))
+            (dvd_mul_of_dvd_right hpR _)
+        have hb : (p : ℤ) ∣ 1024 * b := by
+          rw [show 1024 * b = -88 * (-8 * M + 115 * a + -309 * b) +
+              -88 * (8 * M + 115 * a + -309 * b) + -1840 * (-11 * a + 29 * b) by ring]
+          exact dvd_add (dvd_add (dvd_mul_of_dvd_right hpT _) (dvd_mul_of_dvd_right hpS _))
+            (dvd_mul_of_dvd_right hpR _)
+        have hd : (p : ℤ) ∣ ((2 ^ 10 : ℕ) : ℤ) := by
+          have := p3_det hab ha hb
+          norm_num
+          exact this
+        exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
+          (hp.dvd_of_dvd_pow (Int.natCast_dvd_natCast.mp hd))))
+    exact ⟨κ, u, hκ, hu⟩
+
+theorem TA_m113 {a b M e : ℤ} (hab : IsCoprime a b) (h1 : -113 * M * M = q1 7 8 a b)
+    (h2 : 2 * -113 * e * e = q2 7 8 a b) :
+    ∃ κ u v : ℤ, κ ∈ KL ∧ -13 * M + -1 * a + -4 * b = κ * u * u ∧
+      -91 * M + 7 * a + -44 * b = 1 * κ * v * v := by
+  unfold q1 at h1
+  unfold q2 at h2
+  have hTS : (-13 * M + -1 * a + -4 * b) * (-91 * M + 7 * a + -44 * b) =
+      1 * ((-36 * M + -13 * b) * (-36 * M + -13 * b)) := by linear_combination h1
+  by_cases hT : -13 * M + -1 * a + -4 * b = 0
+  · exfalso
+    have hR : -36 * M + -13 * b = 0 := by
+      rw [hT, zero_mul] at hTS
+      exact mul_self_eq_zero.mp (by linarith)
+    have hq : 18306 * (e * e) + 452 * (b * b) = 0 := by
+      linear_combination (-81) * h2 + (36 * (18 * a + 44 * b)) * hT + (-13 * (18 * a + 44 * b)) * hR
+    have hb0 : b = 0 := mul_self_eq_zero.mp (by nlinarith [mul_self_nonneg e, mul_self_nonneg b])
+    have hM0 : M = 0 := by rw [hb0] at hR; linarith
+    have ha0 : a = 0 := by rw [hb0, hM0] at hT; linarith
+    rw [ha0, hb0] at hab
+    exact not_isCoprime_zero_zero hab
+  · obtain ⟨κ, u, v, hκ, hu, hv⟩ := p3_desc (c := 1) (Or.inl rfl) _ _ _ _ rfl hT hTS
+      (fun p hp hpT hpS hpR => by
+        have ha : (p : ℤ) ∣ -226 * a := by
+          rw [show -226 * a = 401 * (-13 * M + -1 * a + -4 * b) +
+              25 * (-91 * M + 7 * a + -44 * b) + -208 * (-36 * M + -13 * b) by ring]
+          exact dvd_add (dvd_add (dvd_mul_of_dvd_right hpT _) (dvd_mul_of_dvd_right hpS _))
+            (dvd_mul_of_dvd_right hpR _)
+        have hb : (p : ℤ) ∣ -226 * b := by
+          rw [show -226 * b = 252 * (-13 * M + -1 * a + -4 * b) +
+              36 * (-91 * M + 7 * a + -44 * b) + -182 * (-36 * M + -13 * b) by ring]
+          exact dvd_add (dvd_add (dvd_mul_of_dvd_right hpT _) (dvd_mul_of_dvd_right hpS _))
+            (dvd_mul_of_dvd_right hpR _)
+        have hd : (p : ℤ) ∣ ((2 * 113 : ℕ) : ℤ) := by
+          have := (p3_det hab ha hb).neg_right
+          norm_num at this ⊢
+          exact this
+        rcases (Nat.Prime.dvd_mul hp).mp (Int.natCast_dvd_natCast.mp hd) with h | h
+        · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
+        · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h))
+    exact ⟨κ, u, v, hκ, hu, by rw [hv rfl]; ring⟩
+
+/-! ## Step 4: from the 16 cases of `reduce` to two -/
+
+theorem p4_q1_rot (r s a b : Int) : q1 r s b (-a) = -q1 r s a b := by unfold q1; ring
+
+theorem p4_q2_rot (r s a b : Int) : q2 r s b (-a) = -q2 r s a b := by unfold q2; ring
+
+/-- n = 113, d = 113, G = 1, t = 2: no points modulo 2^2. -/
+theorem p4_case_113_113_G1_t2 (a b M e : Int) (hab : ¬(((2 : Nat) : Int) ∣ a ∧ ((2 : Nat) : Int) ∣ b))
+    (hMe : ¬(((2 : Nat) : Int) ∣ M ∧ ((2 : Nat) : Int) ∣ e))
+    (h1 : 2 * (M * M) = 1 * q1 7 8 a b) (h2 : 4 * (e * e) = 1 * q2 7 8 a b) : False :=
+  no_points_normalized (p := 2) (k := 2) (AU := 4) (AZ := 1) (BA := 1) (BU := 1)
+    (by norm_num) (by decide) (by decide +kernel) (by decide +kernel) a b M e hab hMe h1 h2
+
+/-- n = 113, d = 113, G = 1, t = -2: no points modulo 2^2. -/
+theorem p4_case_113_113_G1_tm2 (a b M e : Int) (hab : ¬(((2 : Nat) : Int) ∣ a ∧ ((2 : Nat) : Int) ∣ b))
+    (hMe : ¬(((2 : Nat) : Int) ∣ M ∧ ((2 : Nat) : Int) ∣ e))
+    (h1 : (-2) * (M * M) = 1 * q1 7 8 a b) (h2 : (-4) * (e * e) = 1 * q2 7 8 a b) : False :=
+  no_points_normalized (p := 2) (k := 2) (AU := 4) (AZ := 1) (BA := 1) (BU := 1)
+    (by norm_num) (by decide) (by decide +kernel) (by decide +kernel) a b M e hab hMe h1 h2
+
+/-- n = 113, d = 113, G = 1, t = 226: no points modulo 2^2. -/
+theorem p4_case_113_113_G1_t226 (a b M e : Int) (hab : ¬(((2 : Nat) : Int) ∣ a ∧ ((2 : Nat) : Int) ∣ b))
+    (hMe : ¬(((2 : Nat) : Int) ∣ M ∧ ((2 : Nat) : Int) ∣ e))
+    (h1 : 226 * (M * M) = 1 * q1 7 8 a b) (h2 : 452 * (e * e) = 1 * q2 7 8 a b) : False :=
+  no_points_normalized (p := 2) (k := 2) (AU := 4) (AZ := 1) (BA := 1) (BU := 1)
+    (by norm_num) (by decide) (by decide +kernel) (by decide +kernel) a b M e hab hMe h1 h2
+
+/-- n = 113, d = 113, G = 1, t = -226: no points modulo 2^2. -/
+theorem p4_case_113_113_G1_tm226 (a b M e : Int) (hab : ¬(((2 : Nat) : Int) ∣ a ∧ ((2 : Nat) : Int) ∣ b))
+    (hMe : ¬(((2 : Nat) : Int) ∣ M ∧ ((2 : Nat) : Int) ∣ e))
+    (h1 : (-226) * (M * M) = 1 * q1 7 8 a b) (h2 : (-452) * (e * e) = 1 * q2 7 8 a b) : False :=
+  no_points_normalized (p := 2) (k := 2) (AU := 4) (AZ := 1) (BA := 1) (BU := 1)
+    (by norm_num) (by decide) (by decide +kernel) (by decide +kernel) a b M e hab hMe h1 h2
+
+/-- n = 113, d = 113, G = 2, t = 1: no points modulo 2^2. -/
+theorem p4_case_113_113_G2_t1 (a b M e : Int) (hab : ¬(((2 : Nat) : Int) ∣ a ∧ ((2 : Nat) : Int) ∣ b))
+    (hMe : ¬(((2 : Nat) : Int) ∣ M ∧ ((2 : Nat) : Int) ∣ e))
+    (h1 : 1 * (M * M) = 2 * q1 7 8 a b) (h2 : 2 * (e * e) = 2 * q2 7 8 a b) : False :=
+  no_points_normalized (p := 2) (k := 2) (AU := 2) (AZ := 1) (BA := 5) (BU := 4)
+    (by norm_num) (by decide) (by decide +kernel) (by decide +kernel) a b M e hab hMe h1 h2
+
+/-- n = 113, d = 113, G = 2, t = -1: no points modulo 2^2. -/
+theorem p4_case_113_113_G2_tm1 (a b M e : Int) (hab : ¬(((2 : Nat) : Int) ∣ a ∧ ((2 : Nat) : Int) ∣ b))
+    (hMe : ¬(((2 : Nat) : Int) ∣ M ∧ ((2 : Nat) : Int) ∣ e))
+    (h1 : (-1) * (M * M) = 2 * q1 7 8 a b) (h2 : (-2) * (e * e) = 2 * q2 7 8 a b) : False :=
+  no_points_normalized (p := 2) (k := 2) (AU := 8) (AZ := 1) (BA := 5) (BU := 4)
+    (by norm_num) (by decide) (by decide +kernel) (by decide +kernel) a b M e hab hMe h1 h2
+
+/-- n = 113, d = 113, G = 2, t = 113: no points modulo 2^2. -/
+theorem p4_case_113_113_G2_t113 (a b M e : Int) (hab : ¬(((2 : Nat) : Int) ∣ a ∧ ((2 : Nat) : Int) ∣ b))
+    (hMe : ¬(((2 : Nat) : Int) ∣ M ∧ ((2 : Nat) : Int) ∣ e))
+    (h1 : 113 * (M * M) = 2 * q1 7 8 a b) (h2 : 226 * (e * e) = 2 * q2 7 8 a b) : False :=
+  no_points_normalized (p := 2) (k := 2) (AU := 2) (AZ := 1) (BA := 5) (BU := 4)
+    (by norm_num) (by decide) (by decide +kernel) (by decide +kernel) a b M e hab hMe h1 h2
+
+/-- n = 113, d = 113, G = 2, t = -113: no points modulo 2^2. -/
+theorem p4_case_113_113_G2_tm113 (a b M e : Int) (hab : ¬(((2 : Nat) : Int) ∣ a ∧ ((2 : Nat) : Int) ∣ b))
+    (hMe : ¬(((2 : Nat) : Int) ∣ M ∧ ((2 : Nat) : Int) ∣ e))
+    (h1 : (-113) * (M * M) = 2 * q1 7 8 a b) (h2 : (-226) * (e * e) = 2 * q2 7 8 a b) : False :=
+  no_points_normalized (p := 2) (k := 2) (AU := 8) (AZ := 1) (BA := 5) (BU := 4)
+    (by norm_num) (by decide) (by decide +kernel) (by decide +kernel) a b M e hab hMe h1 h2
+
+theorem reduce113 {M e N : ℤ} (hMe : IsCoprime M e)
+    (hN : N * N = 113 * (M * M * (M * M)) + 452 * (e * e * (e * e))) :
+    ∃ a b : ℤ, IsCoprime a b ∧
+      ((-1 * M * M = q1 7 8 a b ∧ 2 * -1 * e * e = q2 7 8 a b) ∨
+       (-113 * M * M = q1 7 8 a b ∧ 2 * -113 * e * e = q2 7 8 a b)) := by
+  obtain ⟨a, b, G, t, hab, hG, hGm, -, htd, h1, h2⟩ :=
+    reduce (r := 7) (s := 8) (m := 2) (N := N) (by norm_num) (by norm_num) hMe
+      (by linear_combination hN)
+  obtain ⟨hGd, hGe⟩ := pos_divisor_cases (m := 2) hG (by exact_mod_cast hGm) (by norm_num)
+  obtain ⟨htd', hte⟩ := divisor_cases (k := 226)
+    (by have := htd; norm_num at this ⊢; exact this) (by norm_num)
+  rw [show Nat.divisors 2 = {1, 2} from by decide +kernel] at hGd
+  rw [show Nat.divisors 226 = {1, 2, 113, 226} from by decide +kernel] at htd'
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hGd htd'
+  rcases hGd with hx | hx <;> rw [hx] at hGe <;> push_cast at hGe <;> subst hGe <;>
+    rcases htd' with hy | hy | hy | hy <;> rw [hy] at hte <;> push_cast at hte <;>
+    rcases hte with rfl | rfl
+  · exact ⟨b, -a, hab.symm.neg_right, Or.inl ⟨mul_left_cancel₀ (show (1 : ℤ) ≠ 0 by norm_num)
+      (by rw [p4_q1_rot]; linear_combination -h1),
+      mul_left_cancel₀ (show (1 : ℤ) ≠ 0 by norm_num) (by rw [p4_q2_rot]; linear_combination -h2)⟩⟩
+  · exact ⟨a, b, hab, Or.inl ⟨mul_left_cancel₀ (show (1 : ℤ) ≠ 0 by norm_num) (by linear_combination h1),
+      mul_left_cancel₀ (show (1 : ℤ) ≠ 0 by norm_num) (by linear_combination h2)⟩⟩
+  · exact (p4_case_113_113_G1_t2 a b M e (not_both_dvd (p := 2) (by norm_num) hab)
+      (not_both_dvd (p := 2) (by norm_num) hMe) (by linear_combination h1)
+      (by linear_combination h2)).elim
+  · exact (p4_case_113_113_G1_tm2 a b M e (not_both_dvd (p := 2) (by norm_num) hab)
+      (not_both_dvd (p := 2) (by norm_num) hMe) (by linear_combination h1)
+      (by linear_combination h2)).elim
+  · exact ⟨b, -a, hab.symm.neg_right, Or.inr ⟨mul_left_cancel₀ (show (1 : ℤ) ≠ 0 by norm_num)
+      (by rw [p4_q1_rot]; linear_combination -h1),
+      mul_left_cancel₀ (show (1 : ℤ) ≠ 0 by norm_num) (by rw [p4_q2_rot]; linear_combination -h2)⟩⟩
+  · exact ⟨a, b, hab, Or.inr ⟨mul_left_cancel₀ (show (1 : ℤ) ≠ 0 by norm_num) (by linear_combination h1),
+      mul_left_cancel₀ (show (1 : ℤ) ≠ 0 by norm_num) (by linear_combination h2)⟩⟩
+  · exact (p4_case_113_113_G1_t226 a b M e (not_both_dvd (p := 2) (by norm_num) hab)
+      (not_both_dvd (p := 2) (by norm_num) hMe) (by linear_combination h1)
+      (by linear_combination h2)).elim
+  · exact (p4_case_113_113_G1_tm226 a b M e (not_both_dvd (p := 2) (by norm_num) hab)
+      (not_both_dvd (p := 2) (by norm_num) hMe) (by linear_combination h1)
+      (by linear_combination h2)).elim
+  · exact (p4_case_113_113_G2_t1 a b M e (not_both_dvd (p := 2) (by norm_num) hab)
+      (not_both_dvd (p := 2) (by norm_num) hMe) (by linear_combination h1)
+      (by linear_combination h2)).elim
+  · exact (p4_case_113_113_G2_tm1 a b M e (not_both_dvd (p := 2) (by norm_num) hab)
+      (not_both_dvd (p := 2) (by norm_num) hMe) (by linear_combination h1)
+      (by linear_combination h2)).elim
+  · exact ⟨b, -a, hab.symm.neg_right, Or.inl ⟨mul_left_cancel₀ (show (2 : ℤ) ≠ 0 by norm_num)
+      (by rw [p4_q1_rot]; linear_combination -h1),
+      mul_left_cancel₀ (show (2 : ℤ) ≠ 0 by norm_num) (by rw [p4_q2_rot]; linear_combination -h2)⟩⟩
+  · exact ⟨a, b, hab, Or.inl ⟨mul_left_cancel₀ (show (2 : ℤ) ≠ 0 by norm_num) (by linear_combination h1),
+      mul_left_cancel₀ (show (2 : ℤ) ≠ 0 by norm_num) (by linear_combination h2)⟩⟩
+  · exact (p4_case_113_113_G2_t113 a b M e (not_both_dvd (p := 2) (by norm_num) hab)
+      (not_both_dvd (p := 2) (by norm_num) hMe) (by linear_combination h1)
+      (by linear_combination h2)).elim
+  · exact (p4_case_113_113_G2_tm113 a b M e (not_both_dvd (p := 2) (by norm_num) hab)
+      (not_both_dvd (p := 2) (by norm_num) hMe) (by linear_combination h1)
+      (by linear_combination h2)).elim
+  · exact ⟨b, -a, hab.symm.neg_right, Or.inr ⟨mul_left_cancel₀ (show (2 : ℤ) ≠ 0 by norm_num)
+      (by rw [p4_q1_rot]; linear_combination -h1),
+      mul_left_cancel₀ (show (2 : ℤ) ≠ 0 by norm_num) (by rw [p4_q2_rot]; linear_combination -h2)⟩⟩
+  · exact ⟨a, b, hab, Or.inr ⟨mul_left_cancel₀ (show (2 : ℤ) ≠ 0 by norm_num) (by linear_combination h1),
+      mul_left_cancel₀ (show (2 : ℤ) ≠ 0 by norm_num) (by linear_combination h2)⟩⟩

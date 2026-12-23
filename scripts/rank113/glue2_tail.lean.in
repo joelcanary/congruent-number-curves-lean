@@ -1,0 +1,104 @@
+
+/-! ## Glue: the four class hypotheses of `Class2`, from `classZ` / `classG` and the cone lemmas -/
+
+namespace CongruentNumberCurves.RankV2.Class113
+
+open CongruentNumberCurves.RankV2.SecondDescent
+
+theorem g2_KL {κ : ℤ} (h : κ ∈ cl_KL) : κ ∈ c2_KL := by
+  simpa only [cl_KL, c2_KL] using h
+
+theorem g2_red (x : ℤ) : cl_red x = c2_red x := by
+  simp only [cl_red, c2_red, cl_sq, c2_sq]
+
+theorem g2_kg : ∀ x : clCV, ((cl_kg x).re, (cl_kg x).im) ∈ c2_KG := by decide +kernel
+
+theorem g2_c : cl_kg (3, true, false, false) = ⟨1, -1⟩ := cl_cs.2.2
+
+/-- From `T = κ·γ²` over `ℤ[i]` to the pair form used by `Class2`. -/
+theorem g2_pair {T : GaussianInt} {x : clCV} {γ : GaussianInt} (h : T = cl_kg x * γ * γ) :
+    ∃ g ∈ c2_KG, ∃ x y : ℤ, T.re = g.1 * (x * x - y * y) - g.2 * (2 * x * y) ∧
+      T.im = g.1 * (2 * x * y) + g.2 * (x * x - y * y) := by
+  refine ⟨((cl_kg x).re, (cl_kg x).im), g2_kg x, γ.re, γ.im, ?_, ?_⟩
+  · rw [h]; simp only [Zsqrtd.re_mul, Zsqrtd.im_mul]; ring
+  · rw [h]; simp only [Zsqrtd.re_mul, Zsqrtd.im_mul]; ring
+
+theorem g2_ne {x y : ℤ} (h : ¬(x = 0 ∧ y = 0)) : (⟨x, y⟩ : GaussianInt) ≠ 0 := by
+  intro h0
+  exact h ⟨by simpa using congrArg Zsqrtd.re h0, by simpa using congrArg Zsqrtd.im h0⟩
+
+theorem g2_hypA : c2_HypA := by
+  intro a b M e hab _ h1 _ hT
+  obtain ⟨κ, u, v, hκ, hTe, hSe⟩ :=
+    classZ (c := 2) (T := M + a + b) (S := -M + a + b) (R := a) (by simp [cl_KL]) hT (c2_idA h1)
+      (fun p hp hpT hpS hpR => cd_hP_2A_A (M := M) hab p hp
+        (by rw [show (1 * M + 1 * a + 1 * b) = M + a + b by ring]; exact hpT)
+        (by rw [show (-1 * M + 1 * a + 1 * b) = -M + a + b by ring]; exact hpS)
+        (by rw [show (0 * M + -1 * a + 0 * b) = -a by ring]; exact dvd_neg.mpr hpR))
+  exact ⟨κ, u, v, g2_KL hκ, hTe, by rw [hSe, g2_red]⟩
+
+theorem g2_hypB : c2_HypB := by
+  intro a b M e hab _ h1 _ hT
+  obtain ⟨κ, u, v, hκ, hTe, hSe⟩ :=
+    classZ (c := 2) (T := 113 * M + 7 * a + 11 * b) (S := -113 * M + 7 * a + 11 * b) (R := -9 * a + 2 * b)
+      (by simp [cl_KL]) hT (c2_idB h1)
+      (fun p hp hpT hpS hpR => cd_hP_2B_A (M := M) hab p hp hpT hpS
+        (by rw [show (0 * M + -9 * a + 2 * b) = -9 * a + 2 * b by ring]; exact hpR))
+  exact ⟨κ, u, v, g2_KL hκ, hTe, by rw [hSe, g2_red]⟩
+
+theorem g2_hypGA : c2_HypGA := by
+  intro a b M e hab hMe h1 h2 hT0
+  obtain ⟨i1, i2⟩ := c2_idGA h1 h2
+  have hTS : (⟨3 * M + 13 * a + 5 * b, 4 * M - 113 * e - 5 * a + 13 * b⟩ : GaussianInt) *
+      ⟨4 * M + 113 * e - 5 * a + 13 * b, -3 * M - 13 * a - 5 * b⟩ =
+      cl_kg (3, true, false, false) * ((⟨9 * M + 4 * a + 3 * b, 4 * M - 3 * a + 4 * b⟩ : GaussianInt) *
+        ⟨9 * M + 4 * a + 3 * b, 4 * M - 3 * a + 4 * b⟩) := by
+    rw [g2_c]
+    apply Zsqrtd.ext
+    · simp only [Zsqrtd.re_mul, Zsqrtd.im_mul]; linear_combination i1
+    · simp only [Zsqrtd.re_mul, Zsqrtd.im_mul]; linear_combination i2
+  have eT : (⟨3, 4⟩ : GaussianInt) * M + (⟨0, -113⟩ : GaussianInt) * e + (⟨13, -5⟩ : GaussianInt) * ⟨a, b⟩ =
+      ⟨3 * M + 13 * a + 5 * b, 4 * M - 113 * e - 5 * a + 13 * b⟩ := by
+    apply Zsqrtd.ext <;> simp <;> ring
+  have eS : (⟨4, -3⟩ : GaussianInt) * M + (⟨113, 0⟩ : GaussianInt) * e + (⟨-5, -13⟩ : GaussianInt) * ⟨a, b⟩ =
+      ⟨4 * M + 113 * e - 5 * a + 13 * b, -3 * M - 13 * a - 5 * b⟩ := by
+    apply Zsqrtd.ext <;> simp <;> ring
+  have eR : (⟨9, 4⟩ : GaussianInt) * M + (⟨0, 0⟩ : GaussianInt) * e + (⟨4, -3⟩ : GaussianInt) * ⟨a, b⟩ =
+      ⟨9 * M + 4 * a + 3 * b, 4 * M - 3 * a + 4 * b⟩ := by
+    apply Zsqrtd.ext <;> simp <;> ring
+  obtain ⟨x, γ, δ, hTx, -⟩ := classG (g2_ne hT0) hTS (fun p hp hpT hpS hpR =>
+    cd_hP_2A_G (M := M) (e := e) (L := ⟨a, b⟩) hMe p hp (eT ▸ hpT) (eS ▸ hpS) (eR ▸ hpR))
+  exact g2_pair hTx
+
+theorem g2_hypGB : c2_HypGB := by
+  intro a b M e hab hMe h1 h2 hT0
+  obtain ⟨i1, i2⟩ := c2_idGB h1 h2
+  have hTS : (⟨3 * e - 13 * a + 5 * b, -113 * M - 4 * e - 5 * a - 13 * b⟩ : GaussianInt) *
+      ⟨-3 * e + 13 * a - 5 * b, -113 * M + 4 * e + 13 * b + 5 * a⟩ =
+      cl_kg (3, true, false, false) * ((⟨-4 * e - 3 * a - 4 * b, -9 * e - 3 * b + 4 * a⟩ : GaussianInt) *
+        ⟨-4 * e - 3 * a - 4 * b, -9 * e - 3 * b + 4 * a⟩) := by
+    rw [g2_c]
+    apply Zsqrtd.ext
+    · simp only [Zsqrtd.re_mul, Zsqrtd.im_mul]; linear_combination i1
+    · simp only [Zsqrtd.re_mul, Zsqrtd.im_mul]; linear_combination i2
+  have eT : (⟨0, -113⟩ : GaussianInt) * M + (⟨3, -4⟩ : GaussianInt) * e + (⟨-13, -5⟩ : GaussianInt) * ⟨a, b⟩ =
+      ⟨3 * e - 13 * a + 5 * b, -113 * M - 4 * e - 5 * a - 13 * b⟩ := by
+    apply Zsqrtd.ext <;> simp <;> ring
+  have eS : (⟨0, -113⟩ : GaussianInt) * M + (⟨-3, 4⟩ : GaussianInt) * e + (⟨13, 5⟩ : GaussianInt) * ⟨a, b⟩ =
+      ⟨-3 * e + 13 * a - 5 * b, -113 * M + 4 * e + 13 * b + 5 * a⟩ := by
+    apply Zsqrtd.ext <;> simp <;> ring
+  have eR : (⟨0, 0⟩ : GaussianInt) * M + (⟨-4, -9⟩ : GaussianInt) * e + (⟨-3, 4⟩ : GaussianInt) * ⟨a, b⟩ =
+      ⟨-4 * e - 3 * a - 4 * b, -9 * e - 3 * b + 4 * a⟩ := by
+    apply Zsqrtd.ext <;> simp <;> ring
+  obtain ⟨x, γ, δ, hTx, -⟩ := classG (g2_ne hT0) hTS (fun p hp hpT hpS hpR =>
+    cd_hP_2B_G (M := M) (e := e) (L := ⟨a, b⟩) hMe p hp (eT ▸ hpT) (eS ▸ hpS) (eR ▸ hpR))
+  exact g2_pair hTx
+
+/-- The class `d = 2` has no points, unconditionally: exactly the type of `Class2` in `Class113.lean`. -/
+theorem g2_class2 : ∀ M e N : Int, IsCoprime M e →
+    N * N = 2 * (M * M * (M * M)) + 2 * (113 * 113) * (e * e * (e * e)) → False :=
+  c2_class2 g2_hypA g2_hypGA g2_hypB g2_hypGB
+
+#print axioms g2_class2
+
+end CongruentNumberCurves.RankV2.Class113

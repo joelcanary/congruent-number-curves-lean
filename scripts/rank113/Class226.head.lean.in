@@ -1,0 +1,287 @@
+import CongruentNumberCurves.RankV2.SecondDescent
+import CongruentNumberCurves.RankV2.ExactRankShift
+
+/-!
+# The class `d = 226` of `E′ : Y² = X³ + 4·113²·X`
+
+`N² = 226·M⁴ + 226·e⁴`. `reduce` with `(r, s) = (15, 1)`, `m = 1`: `G = 1`, `t ∣ 452`; eight `t` have
+no points modulo 4, and `t = -2, -226` become `2, 226` under `(a, b) ↦ (b, -a)`. For `t = 2` (cones A
+and G) and `t = 226` (cones E and G), with `Q = t·M² − q1`, `Q' = t·e² − q2`:
+* rational cone: `D·Q = T·S − c·R²` (A, in `M, a, b`) or `D·Q' = T·S − c·R²` (E, in `e, a, b`);
+* Gaussian cone `G = t·M² + i·t·e² − (15 + i)·(a + ib)²`: `D·G = T·S − c·R²` in `ℤ[i]`.
+On the curve `T·S = c·R²`. With `T ≠ 0` the class lemma (hypotheses `c226_HypR`, `c226_HypG`,
+to be discharged) gives `T = κ·u²`, `S = red(c·κ)·v²`; the case `T = 0` is impossible (`c226_deg…`).
+A check modulo `64` then leaves nothing (`decide +kernel`).
+-/
+
+namespace CongruentNumberCurves.RankV2.Class113
+
+open CongruentNumberCurves.RankV2.SecondDescent
+
+-- The kernel checks of this file run one after the other: run in parallel, each keeps its own
+-- cache of reductions, and together they need several gigabytes.
+set_option Elab.async false
+
+/-! ## Linear forms -/
+
+/-- `cM·M + ce·e + ca·a + cb·b`. -/
+structure c226_RForm where
+  (cM ce ca cb : Int)
+
+/-- `(mr + i·mi)·M + (er + i·ei)·e + (lr + i·li)·(a + i·b)`. -/
+structure c226_GForm where
+  (mr mi er ei lr li : Int)
+
+def c226_RForm.ev (F : c226_RForm) (M e a b : Int) : Int := F.cM * M + F.ce * e + F.ca * a + F.cb * b
+
+def c226_GForm.re (F : c226_GForm) (M e a b : Int) : Int :=
+  F.mr * M + F.er * e + F.lr * a - F.li * b
+
+def c226_GForm.im (F : c226_GForm) (M e a b : Int) : Int :=
+  F.mi * M + F.ei * e + F.li * a + F.lr * b
+
+/-! ## The check modulo 64 -/
+
+def c226_gAB (a b : Nat) : Bool := a % 2 == 0 && b % 2 == 0
+
+def c226_gidx (F : c226_GForm) (M e a b : Int) : Nat :=
+  res 64 (F.re M e a b) * 64 + res 64 (F.im M e a b)
+
+/-- Written as a comparison of two residues, so that the kernel computes `res 64 (q1 15 1 a b)` once
+for each `(a, b)` and `res 64 (t * M * M)` once for each `M`. -/
+def c226_gM (t : Int) (a b M : Nat) : Bool := res 64 (t * M * M) != res 64 (q1 15 1 a b)
+
+def c226_rest (t : Int) (FT FS : c226_RForm) (GT GS : c226_GForm) (KM KG : List (Nat × Nat))
+    (a b M e : Nat) : Bool :=
+  c226_gAB M e || res 64 (t * e * e) != res 64 (q2 15 1 a b) ||
+    !(KM.any fun p => bit p.1 (res 64 (FT.ev M e a b)) && bit p.2 (res 64 (FS.ev M e a b))) ||
+    !(KG.any fun p => bit p.1 (c226_gidx GT M e a b) && bit p.2 (c226_gidx GS M e a b))
+
+/-- The check for one residue `a`; split off so that the kernel checks it one `a` at a time. -/
+def c226_checkA (t : Int) (FT FS : c226_RForm) (GT GS : c226_GForm) (KM KG : List (Nat × Nat))
+    (a : Nat) : Bool :=
+  allBelow 64 fun b => c226_gAB a b ||
+    allBelow 64 fun M => c226_gM t a b M ||
+      allBelow 64 fun e => c226_rest t FT FS GT GS KM KG a b M e
+
+def c226_check (t : Int) (FT FS : c226_RForm) (GT GS : c226_GForm) (KM KG : List (Nat × Nat)) :
+    Bool :=
+  allBelow 64 (c226_checkA t FT FS GT GS KM KG)
+
+theorem c226_allBelow_succ {k : Nat} {f : Nat → Bool} (h : f k = true) (h' : allBelow k f = true) :
+    allBelow (k + 1) f = true := by
+  simp only [allBelow, h, h', Bool.and_self]
+
+/-- The masks contain `κ·w²` and `ρ·w²`. -/
+def c226_kmOk (KK : List (Int × Int × Nat × Nat)) : Bool :=
+  KK.all fun q => allBelow 64 fun w =>
+    bit q.2.2.1 (res 64 (q.1 * w * w)) && bit q.2.2.2 (res 64 (q.2.1 * w * w))
+
+/-- The residues of the squares `(x + i·y)²` modulo 64, as the bits `re·64 + im` (344 of them; the
+number is written by `gen226.py`, and `c226_sqOk` checks that it contains every square). -/
+def c226_SQ : Nat :=
+  4095642672208441202490730494153851341706825763010004851708768562317938401977400317197771697325168970032511057161862443926990335666104289855855024594410676728289474329320948779435264986162230336897045461702109850518807596660099702686467981132435778972846971155653375506657227395505141917708210020737178455527400748320440223988871028367940816843109234792998263150873131373916013799858660397849445164145391307042121181364540881994173852550308816820623887215533163486485423675496268292037847473178769530176237573045426898485773172323491946303108244778007063346018436487666042040834013175084226097090374546571111994251761230937028572511648808080153927031529352116408966208579007171720702659001076342203975411877115027714948870024280030773865610189329969699900246191237552967889006091192443104299897730761542496017535152240902058182183915001930054262062014440723018812575709028400313669605273985912935660045329875850262839877775253453921609622704480639183198080065202789892526441907528232624366536038803242325241732655480732776001359459812007192376581293738917933720872826000384302389008731693032806154172660891416681986825028093974387199076237262397046258324224436889232098674072629307328782890976674955254180994895889879540066850980101
+
+def c226_sqOk : Bool :=
+  allBelow 64 fun x => allBelow 64 fun y =>
+    bit c226_SQ (res 64 ((x : Int) * x - (y : Int) * y) * 64 + res 64 (2 * (x : Int) * y))
+
+theorem c226_sqOk_true : c226_sqOk = true := by decide +kernel
+
+/-- The index of `k·(A + i·B)` modulo 64. -/
+def c226_mulidx (k : Int × Int) (A B : Int) : Nat :=
+  res 64 (k.1 * A - k.2 * B) * 64 + res 64 (k.1 * B + k.2 * A)
+
+/-- The Gaussian masks contain `κ·s` and `ρ·s` for each of the 344 squares `s` modulo 64 (not for each
+of the 4096 pairs `(x, y)`, which would cost the kernel twelve times as much). -/
+def c226_kgOk (KK : List ((Int × Int) × (Int × Int) × Nat × Nat)) : Bool :=
+  allBelow 4096 fun i => !bit c226_SQ i ||
+    KK.all fun q => bit q.2.2.1 (c226_mulidx q.1 (i / 64 : Nat) (i % 64 : Nat)) &&
+      bit q.2.2.2 (c226_mulidx q.2.1 (i / 64 : Nat) (i % 64 : Nat))
+
+/-! ## Soundness of the check -/
+
+theorem c226_q1_modEq {n r s a b a' b' : Int} (ha : a ≡ a' [ZMOD n]) (hb : b ≡ b' [ZMOD n]) :
+    q1 r s a b ≡ q1 r s a' b' [ZMOD n] := by
+  unfold q1
+  exact (((ha.mul ha).sub (hb.mul hb)).mul_left r).sub ((ha.mul_left (2 * s)).mul hb)
+
+theorem c226_q2_modEq {n r s a b a' b' : Int} (ha : a ≡ a' [ZMOD n]) (hb : b ≡ b' [ZMOD n]) :
+    q2 r s a b ≡ q2 r s a' b' [ZMOD n] := by
+  unfold q2
+  exact (((ha.mul ha).sub (hb.mul hb)).mul_left s).add ((ha.mul_left (2 * r)).mul hb)
+
+theorem c226_ev_modEq (F : c226_RForm) {n M e a b M' e' a' b' : Int} (hM : M ≡ M' [ZMOD n])
+    (he : e ≡ e' [ZMOD n]) (ha : a ≡ a' [ZMOD n]) (hb : b ≡ b' [ZMOD n]) :
+    F.ev M e a b ≡ F.ev M' e' a' b' [ZMOD n] := by
+  unfold c226_RForm.ev
+  exact (((hM.mul_left _).add (he.mul_left _)).add (ha.mul_left _)).add (hb.mul_left _)
+
+theorem c226_re_modEq (F : c226_GForm) {n M e a b M' e' a' b' : Int} (hM : M ≡ M' [ZMOD n])
+    (he : e ≡ e' [ZMOD n]) (ha : a ≡ a' [ZMOD n]) (hb : b ≡ b' [ZMOD n]) :
+    F.re M e a b ≡ F.re M' e' a' b' [ZMOD n] := by
+  unfold c226_GForm.re
+  exact (((hM.mul_left _).add (he.mul_left _)).add (ha.mul_left _)).sub (hb.mul_left _)
+
+theorem c226_im_modEq (F : c226_GForm) {n M e a b M' e' a' b' : Int} (hM : M ≡ M' [ZMOD n])
+    (he : e ≡ e' [ZMOD n]) (ha : a ≡ a' [ZMOD n]) (hb : b ≡ b' [ZMOD n]) :
+    F.im M e a b ≡ F.im M' e' a' b' [ZMOD n] := by
+  unfold c226_GForm.im
+  exact (((hM.mul_left _).add (he.mul_left _)).add (ha.mul_left _)).add (hb.mul_left _)
+
+theorem c226_h64 : (0 : Nat) < 64 := by norm_num
+
+theorem c226_gAB_res {a b : Int} (h : ¬((2 : Int) ∣ a ∧ (2 : Int) ∣ b)) :
+    c226_gAB (res 64 a) (res 64 b) = false := by
+  have ea : res 64 a % 2 = 0 ↔ (2 : Int) ∣ a := by
+    simpa using res_dvd (p := 2) c226_h64 (by norm_num) a
+  have eb : res 64 b % 2 = 0 ↔ (2 : Int) ∣ b := by
+    simpa using res_dvd (p := 2) c226_h64 (by norm_num) b
+  unfold c226_gAB
+  cases h1 : (res 64 a % 2 == 0) <;> cases h2 : (res 64 b % 2 == 0) <;>
+    simp only [Bool.and_true, Bool.and_false]
+  simp only [beq_iff_eq] at h1 h2
+  exact absurd ⟨ea.mp h1, eb.mp h2⟩ h
+
+theorem c226_tupleBad {t : Int} {FT FS : c226_RForm} {GT GS : c226_GForm} {KM KG : List (Nat × Nat)}
+    (h : c226_check t FT FS GT GS KM KG = true) {a b M e : Nat}
+    (ha : a < 64) (hb : b < 64) (hM : M < 64) (he : e < 64) :
+    (c226_gAB a b || c226_gM t a b M || c226_rest t FT FS GT GS KM KG a b M e) = true := by
+  have h1 := allBelow_spec (allBelow_spec h a ha) b hb
+  beta_reduce at h1
+  cases hg : c226_gAB a b
+  · rw [hg, Bool.false_or] at h1
+    have h2 := allBelow_spec h1 M hM
+    beta_reduce at h2
+    cases hm : c226_gM t a b M
+    · rw [hm, Bool.false_or] at h2
+      have h3 := allBelow_spec h2 e he
+      beta_reduce at h3
+      simp [h3]
+    · simp
+  · simp
+
+theorem c226_no_tuple {t : Int} {FT FS : c226_RForm} {GT GS : c226_GForm}
+    {KM KG : List (Nat × Nat)} (hc : c226_check t FT FS GT GS KM KG = true) {a b M e : Int}
+    (hab : ¬((2 : Int) ∣ a ∧ (2 : Int) ∣ b)) (hMe : ¬((2 : Int) ∣ M ∧ (2 : Int) ∣ e))
+    (h1 : t * M * M = q1 15 1 a b) (h2 : t * e * e = q2 15 1 a b)
+    (hK : ∃ p ∈ KM, bit p.1 (res 64 (FT.ev M e a b)) = true ∧
+      bit p.2 (res 64 (FS.ev M e a b)) = true)
+    (hG : ∃ p ∈ KG, bit p.1 (c226_gidx GT M e a b) = true ∧
+      bit p.2 (c226_gidx GS M e a b) = true) : False := by
+  have hT := c226_tupleBad hc (res_lt c226_h64 a) (res_lt c226_h64 b) (res_lt c226_h64 M)
+    (res_lt c226_h64 e)
+  have ha := res_modEq c226_h64 a
+  have hb := res_modEq c226_h64 b
+  have hM := res_modEq c226_h64 M
+  have he := res_modEq c226_h64 e
+  have hgM : c226_gM t (res 64 a) (res 64 b) (res 64 M) = false := by
+    unfold c226_gM
+    rw [res_eq_of_modEq ((hM.mul_left t).mul hM), res_eq_of_modEq (c226_q1_modEq ha hb), h1]
+    exact bne_self_eq_false _
+  have hgE : (res 64 (t * ((res 64 e : Nat) : Int) * ((res 64 e : Nat) : Int)) !=
+      res 64 (q2 15 1 ((res 64 a : Nat) : Int) ((res 64 b : Nat) : Int))) = false := by
+    rw [res_eq_of_modEq ((he.mul_left t).mul he), res_eq_of_modEq (c226_q2_modEq ha hb), h2]
+    exact bne_self_eq_false _
+  have hKK : (KM.any fun p => bit p.1 (res 64 (FT.ev ((res 64 M : Nat) : Int)
+      ((res 64 e : Nat) : Int) ((res 64 a : Nat) : Int) ((res 64 b : Nat) : Int))) &&
+      bit p.2 (res 64 (FS.ev ((res 64 M : Nat) : Int) ((res 64 e : Nat) : Int)
+        ((res 64 a : Nat) : Int) ((res 64 b : Nat) : Int)))) = true := by
+    rw [res_eq_of_modEq (c226_ev_modEq FT hM he ha hb), res_eq_of_modEq (c226_ev_modEq FS hM he ha hb)]
+    obtain ⟨p, hp, hp1, hp2⟩ := hK
+    exact List.any_eq_true.mpr ⟨p, hp, by simp [hp1, hp2]⟩
+  have hGG : (KG.any fun p => bit p.1 (c226_gidx GT ((res 64 M : Nat) : Int)
+      ((res 64 e : Nat) : Int) ((res 64 a : Nat) : Int) ((res 64 b : Nat) : Int)) &&
+      bit p.2 (c226_gidx GS ((res 64 M : Nat) : Int) ((res 64 e : Nat) : Int)
+        ((res 64 a : Nat) : Int) ((res 64 b : Nat) : Int))) = true := by
+    unfold c226_gidx
+    rw [res_eq_of_modEq (c226_re_modEq GT hM he ha hb), res_eq_of_modEq (c226_im_modEq GT hM he ha hb),
+      res_eq_of_modEq (c226_re_modEq GS hM he ha hb), res_eq_of_modEq (c226_im_modEq GS hM he ha hb)]
+    obtain ⟨p, hp, hp1, hp2⟩ := hG
+    exact List.any_eq_true.mpr ⟨p, hp, by unfold c226_gidx at hp1 hp2; simp [hp1, hp2]⟩
+  unfold c226_rest at hT
+  rw [c226_gAB_res hab, c226_gAB_res hMe, hgM, hgE, hKK, hGG] at hT
+  exact absurd hT (by decide)
+
+theorem c226_km_of_ok {KK : List (Int × Int × Nat × Nat)} (h : c226_kmOk KK = true) {k ρ : Int}
+    {m1 m2 : Nat} (hm : (k, ρ, m1, m2) ∈ KK) {T S u v : Int} (hT : T = k * u * u)
+    (hS : S = ρ * v * v) : bit m1 (res 64 T) = true ∧ bit m2 (res 64 S) = true := by
+  have h1 := List.all_eq_true.mp h _ hm
+  have hu := allBelow_spec h1 (res 64 u) (res_lt c226_h64 u)
+  have hv := allBelow_spec h1 (res 64 v) (res_lt c226_h64 v)
+  beta_reduce at hu hv
+  simp only [Bool.and_eq_true] at hu hv
+  have eu := res_modEq c226_h64 u
+  have ev := res_modEq c226_h64 v
+  constructor
+  · rw [hT, ← res_eq_of_modEq ((eu.mul_left k).mul eu)]
+    exact hu.1
+  · rw [hS, ← res_eq_of_modEq ((ev.mul_left ρ).mul ev)]
+    exact hv.2
+
+theorem c226_sq_mem (x y : Int) :
+    bit c226_SQ (res 64 (x * x - y * y) * 64 + res 64 (2 * x * y)) = true := by
+  have h := allBelow_spec (allBelow_spec c226_sqOk_true (res 64 x) (res_lt c226_h64 x)) (res 64 y)
+    (res_lt c226_h64 y)
+  beta_reduce at h
+  have hx := res_modEq c226_h64 x
+  have hy := res_modEq c226_h64 y
+  rwa [res_eq_of_modEq ((hx.mul hx).sub (hy.mul hy)), res_eq_of_modEq ((hx.mul_left 2).mul hy)] at h
+
+theorem c226_mulidx_modEq (k : Int × Int) {A B A' B' : Int} (hA : A ≡ A' [ZMOD 64])
+    (hB : B ≡ B' [ZMOD 64]) : c226_mulidx k A B = c226_mulidx k A' B' := by
+  unfold c226_mulidx
+  rw [res_eq_of_modEq ((hA.mul_left k.1).sub (hB.mul_left k.2)),
+    res_eq_of_modEq ((hB.mul_left k.1).add (hA.mul_left k.2))]
+
+theorem c226_kg_at {KK : List ((Int × Int) × (Int × Int) × Nat × Nat)} (h : c226_kgOk KK = true)
+    {k ρ : Int × Int} {m1 m2 : Nat} (hm : (k, ρ, m1, m2) ∈ KK) (x y : Int) :
+    bit m1 (c226_mulidx k (x * x - y * y) (2 * x * y)) = true ∧
+      bit m2 (c226_mulidx ρ (x * x - y * y) (2 * x * y)) = true := by
+  have r1 := res_lt c226_h64 (x * x - y * y)
+  have r2 := res_lt c226_h64 (2 * x * y)
+  have h1 := allBelow_spec h (res 64 (x * x - y * y) * 64 + res 64 (2 * x * y)) (by omega)
+  beta_reduce at h1
+  simp only [c226_sq_mem x y, Bool.not_true, Bool.false_or] at h1
+  have h2 := List.all_eq_true.mp h1 _ hm
+  simp only [Bool.and_eq_true] at h2
+  have hd : (res 64 (x * x - y * y) * 64 + res 64 (2 * x * y)) / 64 = res 64 (x * x - y * y) := by
+    omega
+  have hmd : (res 64 (x * x - y * y) * 64 + res 64 (2 * x * y)) % 64 = res 64 (2 * x * y) := by
+    omega
+  rw [hd, hmd, c226_mulidx_modEq k (res_modEq c226_h64 _) (res_modEq c226_h64 _),
+    c226_mulidx_modEq ρ (res_modEq c226_h64 _) (res_modEq c226_h64 _)] at h2
+  exact h2
+
+theorem c226_kg_of_ok {KK : List ((Int × Int) × (Int × Int) × Nat × Nat)} (h : c226_kgOk KK = true)
+    {k ρ : Int × Int} {m1 m2 : Nat} (hm : (k, ρ, m1, m2) ∈ KK) {Tr Ti Sr Si x y z w : Int}
+    (hTr : Tr = k.1 * (x * x - y * y) - k.2 * (2 * x * y))
+    (hTi : Ti = k.1 * (2 * x * y) + k.2 * (x * x - y * y))
+    (hSr : Sr = ρ.1 * (z * z - w * w) - ρ.2 * (2 * z * w))
+    (hSi : Si = ρ.1 * (2 * z * w) + ρ.2 * (z * z - w * w)) :
+    bit m1 (res 64 Tr * 64 + res 64 Ti) = true ∧ bit m2 (res 64 Sr * 64 + res 64 Si) = true := by
+  subst hTr hTi hSr hSi
+  exact ⟨(c226_kg_at h hm x y).1, (c226_kg_at h hm z w).2⟩
+
+/-! ## The class hypotheses (to be discharged by the class lemma) -/
+
+/-- Rational cone: `T ≠ 0 ⇒ T = κ·u²`, `S = ρ·v²` with `(κ, ρ) ∈ KL` (`ρ = red(c·κ)`). -/
+def c226_HypR (t : Int) (FT FS : c226_RForm) (KL : List (Int × Int)) : Prop :=
+  ∀ a b M e : Int, IsCoprime a b → IsCoprime M e → t * M * M = q1 15 1 a b →
+    t * e * e = q2 15 1 a b → FT.ev M e a b ≠ 0 →
+    ∃ κ ρ u v : Int, (κ, ρ) ∈ KL ∧ FT.ev M e a b = κ * u * u ∧ FS.ev M e a b = ρ * v * v
+
+/-- Gaussian cone: `T ≠ 0 ⇒ T = κ·γ²`, `S = ρ·δ²` in `ℤ[i]` with `(κ, ρ) ∈ KL`
+(`ρ = red(c·κ)`), Gaussian integers as pairs `(re, im)`. -/
+def c226_HypG (t : Int) (GT GS : c226_GForm) (KL : List ((Int × Int) × (Int × Int))) : Prop :=
+  ∀ a b M e : Int, IsCoprime a b → IsCoprime M e → t * M * M = q1 15 1 a b →
+    t * e * e = q2 15 1 a b → ¬(GT.re M e a b = 0 ∧ GT.im M e a b = 0) →
+    ∃ κ ρ : Int × Int, ∃ x y z w : Int, (κ, ρ) ∈ KL ∧
+      GT.re M e a b = κ.1 * (x * x - y * y) - κ.2 * (2 * x * y) ∧
+      GT.im M e a b = κ.1 * (2 * x * y) + κ.2 * (x * x - y * y) ∧
+      GS.re M e a b = ρ.1 * (z * z - w * w) - ρ.2 * (2 * z * w) ∧
+      GS.im M e a b = ρ.1 * (2 * z * w) + ρ.2 * (z * z - w * w)
+
+theorem c226_q1_rot (r s a b : Int) : q1 r s b (-a) = -q1 r s a b := by unfold q1; ring
+
+theorem c226_q2_rot (r s a b : Int) : q2 r s b (-a) = -q2 r s a b := by unfold q2; ring

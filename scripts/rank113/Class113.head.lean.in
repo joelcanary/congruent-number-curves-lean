@@ -1,0 +1,252 @@
+import CongruentNumberCurves.RankV2.SecondDescent
+import CongruentNumberCurves.RankV2.ExactRankShift
+import CongruentNumberCurves.RankV2.ExactRankSD
+
+/-!
+# The class `d = 113` of `E′ : Y² = X³ + 4·113²·X`
+
+The finite part: a check modulo `32` that the kernel runs (`decide +kernel`), and its soundness.
+For `t ∈ {-1, -113}` it rules out integers `a, b, M, e` with
+* `(a, b)` and `(M, e)` not both even,
+* `t·M² = q1(7, 8, a, b)` and `2t·e² = q2(7, 8, a, b)`,
+* `T = c1·M + c2·a + c3·b = κ·u²` and `S = d1·M + d2·a + d3·b = c·κ·v²` for some `(κ, _) ∈ KK`,
+* `t₁·(M + e) = q1(r, s, a₁, b₁)` and `t₁·e = q2(r, s, a₁, b₁)` with `(a₁, b₁)` not both even,
+  for some `(t₁, r, s, _) ∈ LL`.
+-/
+
+namespace CongruentNumberCurves.RankV2.Class113
+
+open CongruentNumberCurves.RankV2.SecondDescent
+
+/-! ## The check -/
+
+def gAB (a b : Nat) : Bool := a % 2 == 0 && b % 2 == 0
+
+def gM (t : Int) (a b M : Nat) : Bool := res 32 (t * M * M - q1 7 8 a b) != 0
+
+def restC (t c1 c2 c3 d1 d2 d3 : Int) (KM : List (Nat × Nat)) (LJ : List (Int × Nat))
+    (a b M e : Nat) : Bool :=
+  gAB M e || res 32 (2 * t * e * e - q2 7 8 a b) != 0 ||
+    !(KM.any fun p => bit p.1 (res 32 (c1 * M + c2 * a + c3 * b)) &&
+      bit p.2 (res 32 (d1 * M + d2 * a + d3 * b))) ||
+    !(LJ.any fun p => bit p.2 (res 32 (p.1 * (M + e)) * 32 + res 32 (p.1 * e)))
+
+def caseCheck (t c1 c2 c3 d1 d2 d3 : Int) (KM : List (Nat × Nat)) (LJ : List (Int × Nat)) : Bool :=
+  allBelow 32 fun a => allBelow 32 fun b => gAB a b ||
+    allBelow 32 fun M => gM t a b M ||
+      allBelow 32 fun e => restC t c1 c2 c3 d1 d2 d3 KM LJ a b M e
+
+/-- The masks of `KK` contain `κ·w²` and `c·κ·w²`. -/
+def kmOk (c : Int) (KK : List (Int × Nat × Nat)) : Bool :=
+  KK.all fun q => allBelow 32 fun w =>
+    bit q.2.1 (res 32 (q.1 * w * w)) && bit q.2.2 (res 32 (c * q.1 * w * w))
+
+/-- The masks of `LL` contain the pairs `(q1, q2)` of the pairs not both even. -/
+def ljOk (LL : List (Int × Int × Int × Nat)) : Bool :=
+  LL.all fun q => allBelow 32 fun x => allBelow 32 fun y =>
+    gAB x y || bit q.2.2.2 (res 32 (q1 q.2.1 q.2.2.1 x y) * 32 + res 32 (q2 q.2.1 q.2.2.1 x y))
+
+/-! ## Soundness -/
+
+theorem q1_modEq {n r s a b a' b' : Int} (ha : a ≡ a' [ZMOD n]) (hb : b ≡ b' [ZMOD n]) :
+    q1 r s a b ≡ q1 r s a' b' [ZMOD n] := by
+  unfold q1
+  exact (((ha.mul ha).sub (hb.mul hb)).mul_left r).sub ((ha.mul_left (2 * s)).mul hb)
+
+theorem q2_modEq {n r s a b a' b' : Int} (ha : a ≡ a' [ZMOD n]) (hb : b ≡ b' [ZMOD n]) :
+    q2 r s a b ≡ q2 r s a' b' [ZMOD n] := by
+  unfold q2
+  exact (((ha.mul ha).sub (hb.mul hb)).mul_left s).add ((ha.mul_left (2 * r)).mul hb)
+
+theorem h32 : (0 : Nat) < 32 := by norm_num
+
+theorem gAB_res {a b : Int} (h : ¬((2 : Int) ∣ a ∧ (2 : Int) ∣ b)) :
+    gAB (res 32 a) (res 32 b) = false := by
+  have ea : res 32 a % 2 = 0 ↔ (2 : Int) ∣ a := by simpa using res_dvd (p := 2) h32 (by norm_num) a
+  have eb : res 32 b % 2 = 0 ↔ (2 : Int) ∣ b := by simpa using res_dvd (p := 2) h32 (by norm_num) b
+  unfold gAB
+  cases h1 : (res 32 a % 2 == 0) <;> cases h2 : (res 32 b % 2 == 0) <;>
+    simp only [Bool.and_true, Bool.and_false]
+  simp only [beq_iff_eq] at h1 h2
+  exact absurd ⟨ea.mp h1, eb.mp h2⟩ h
+
+theorem tupleBad_of_caseCheck {t c1 c2 c3 d1 d2 d3 : Int} {KM : List (Nat × Nat)}
+    {LJ : List (Int × Nat)} (h : caseCheck t c1 c2 c3 d1 d2 d3 KM LJ = true) {a b M e : Nat}
+    (ha : a < 32) (hb : b < 32) (hM : M < 32) (he : e < 32) :
+    (gAB a b || gM t a b M || restC t c1 c2 c3 d1 d2 d3 KM LJ a b M e) = true := by
+  have h1 := allBelow_spec (allBelow_spec h a ha) b hb
+  beta_reduce at h1
+  cases hg : gAB a b
+  · rw [hg, Bool.false_or] at h1
+    have h2 := allBelow_spec h1 M hM
+    beta_reduce at h2
+    cases hm : gM t a b M
+    · rw [hm, Bool.false_or] at h2
+      have h3 := allBelow_spec h2 e he
+      beta_reduce at h3
+      simp [h3]
+    · simp
+  · simp
+
+theorem no_tuple {t c1 c2 c3 d1 d2 d3 : Int} {KM : List (Nat × Nat)} {LJ : List (Int × Nat)}
+    (hc : caseCheck t c1 c2 c3 d1 d2 d3 KM LJ = true) {a b M e : Int}
+    (hab : ¬((2 : Int) ∣ a ∧ (2 : Int) ∣ b)) (hMe : ¬((2 : Int) ∣ M ∧ (2 : Int) ∣ e))
+    (h1 : t * M * M = q1 7 8 a b) (h2 : 2 * t * e * e = q2 7 8 a b)
+    (hK : ∃ p ∈ KM, bit p.1 (res 32 (c1 * M + c2 * a + c3 * b)) = true ∧
+      bit p.2 (res 32 (d1 * M + d2 * a + d3 * b)) = true)
+    (hL : ∃ p ∈ LJ, bit p.2 (res 32 (p.1 * (M + e)) * 32 + res 32 (p.1 * e)) = true) : False := by
+  have hT := tupleBad_of_caseCheck hc (res_lt h32 a) (res_lt h32 b) (res_lt h32 M) (res_lt h32 e)
+  have ha := res_modEq h32 a
+  have hb := res_modEq h32 b
+  have hM := res_modEq h32 M
+  have he := res_modEq h32 e
+  have hgM : gM t (res 32 a) (res 32 b) (res 32 M) = false := by
+    unfold gM
+    rw [res_eq_of_modEq (((hM.mul_left t).mul hM).sub (q1_modEq ha hb)), h1, sub_self]
+    decide
+  have hgE : (res 32 (2 * t * ((res 32 e : Nat) : Int) * ((res 32 e : Nat) : Int) -
+      q2 7 8 ((res 32 a : Nat) : Int) ((res 32 b : Nat) : Int)) != 0) = false := by
+    rw [res_eq_of_modEq (((he.mul_left (2 * t)).mul he).sub (q2_modEq ha hb)), h2, sub_self]
+    decide
+  have hKK : (KM.any fun p => bit p.1 (res 32 (c1 * ((res 32 M : Nat) : Int) +
+      c2 * ((res 32 a : Nat) : Int) + c3 * ((res 32 b : Nat) : Int))) &&
+      bit p.2 (res 32 (d1 * ((res 32 M : Nat) : Int) + d2 * ((res 32 a : Nat) : Int) +
+        d3 * ((res 32 b : Nat) : Int)))) = true := by
+    rw [res_eq_of_modEq (((hM.mul_left c1).add (ha.mul_left c2)).add (hb.mul_left c3)),
+      res_eq_of_modEq (((hM.mul_left d1).add (ha.mul_left d2)).add (hb.mul_left d3))]
+    obtain ⟨p, hp, hp1, hp2⟩ := hK
+    exact List.any_eq_true.mpr ⟨p, hp, by simp [hp1, hp2]⟩
+  have hLL : (LJ.any fun p => bit p.2 (res 32 (p.1 * (((res 32 M : Nat) : Int) +
+      ((res 32 e : Nat) : Int))) * 32 + res 32 (p.1 * ((res 32 e : Nat) : Int)))) = true := by
+    obtain ⟨p, hp, hp1⟩ := hL
+    refine List.any_eq_true.mpr ⟨p, hp, ?_⟩
+    rw [res_eq_of_modEq ((hM.add he).mul_left p.1), res_eq_of_modEq (he.mul_left p.1)]
+    exact hp1
+  unfold restC at hT
+  rw [gAB_res hab, gAB_res hMe, hgM, hgE, hKK, hLL] at hT
+  exact absurd hT (by decide)
+
+theorem km_of_ok {c : Int} {KK : List (Int × Nat × Nat)} (h : kmOk c KK = true) {k : Int}
+    {m : Nat × Nat} (hm : (k, m) ∈ KK) {T S u v : Int} (hT : T = k * u * u)
+    (hS : S = c * k * v * v) : bit m.1 (res 32 T) = true ∧ bit m.2 (res 32 S) = true := by
+  have h1 := List.all_eq_true.mp h _ hm
+  have hu := allBelow_spec h1 (res 32 u) (res_lt h32 u)
+  have hv := allBelow_spec h1 (res 32 v) (res_lt h32 v)
+  beta_reduce at hu hv
+  simp only [Bool.and_eq_true] at hu hv
+  have eu := res_modEq h32 u
+  have ev := res_modEq h32 v
+  constructor
+  · rw [hT, ← res_eq_of_modEq ((eu.mul_left k).mul eu)]
+    exact hu.1
+  · rw [hS, ← res_eq_of_modEq ((ev.mul_left (c * k)).mul ev)]
+    exact hv.2
+
+theorem lj_of_ok {LL : List (Int × Int × Int × Nat)} (h : ljOk LL = true) {t1 r s : Int} {m : Nat}
+    (hm : (t1, r, s, m) ∈ LL) {X Y a1 b1 : Int} (hab : ¬((2 : Int) ∣ a1 ∧ (2 : Int) ∣ b1))
+    (h1 : t1 * X = q1 r s a1 b1) (h2 : t1 * Y = q2 r s a1 b1) :
+    bit m (res 32 (t1 * X) * 32 + res 32 (t1 * Y)) = true := by
+  have hq := allBelow_spec (allBelow_spec (List.all_eq_true.mp h _ hm) (res 32 a1)
+    (res_lt h32 a1)) (res 32 b1) (res_lt h32 b1)
+  beta_reduce at hq
+  rw [gAB_res hab, Bool.false_or] at hq
+  have ea := res_modEq h32 a1
+  have eb := res_modEq h32 b1
+  rw [h1, h2, ← res_eq_of_modEq (q1_modEq ea eb), ← res_eq_of_modEq (q2_modEq ea eb)]
+  exact hq
+
+/-! ## The class of `A = (M + e)² + e²`
+
+`113·A·B = N²` with `B = (M − e)² + e²`, and `8` is a combination of `A` and `B`, so `A = δ·w²` with
+`δ ∈ {1, 2, 113, 226}`. -/
+
+theorem coprime_of_odd' {F G : ℤ} {k : ℕ} (hF : Odd F) (h : ∃ x y : ℤ, x * F + y * G = 2 ^ k) :
+    IsCoprime F G := by
+  obtain ⟨x, y, hxy⟩ := h
+  have h2 : IsCoprime F 2 := by
+    obtain ⟨m, hm⟩ := hF
+    exact ⟨1, -m, by rw [hm]; ring⟩
+  obtain ⟨a, b, hab⟩ := h2.pow_right (n := k)
+  exact ⟨a + b * x, b * y, by linear_combination hab + b * hxy⟩
+
+theorem prime113 : Prime (113 : ℤ) := Int.prime_iff_natAbs_prime.mpr (by norm_num)
+
+theorem sq_of_pos' {P Q N : ℤ} (hc : IsCoprime P Q) (hP : 0 < P) (h : N * N = P * Q) :
+    ∃ w : ℤ, P = w * w := by
+  obtain ⟨w, hw | hw⟩ :=
+    Int.sq_of_gcd_eq_one (Int.isCoprime_iff_gcd_eq_one.mp hc) (by rw [← h]; ring)
+  · exact ⟨w, by rw [hw]; ring⟩
+  · exfalso
+    nlinarith [sq_nonneg w]
+
+/-- From `N² = 113·A·B` with `A, B` coprime and `A > 0`: `A = w²` or `A = 113·w²`. -/
+theorem class_113 {A B N : ℤ} (hA : 0 < A) (hc : IsCoprime A B) (h : N * N = 113 * (A * B)) :
+    ∃ w : ℤ, A = w * w ∨ A = 113 * (w * w) := by
+  by_cases h113 : (113 : ℤ) ∣ A
+  · obtain ⟨A1, rfl⟩ := h113
+    have hN : (113 : ℤ) ∣ N :=
+      prime113.dvd_of_dvd_pow (n := 2) ⟨113 * (A1 * B), by rw [sq, h]; ring⟩
+    obtain ⟨N1, rfl⟩ := hN
+    have h1 : N1 * N1 = A1 * B :=
+      mul_left_cancel₀ (show (113 * 113 : ℤ) ≠ 0 by norm_num) (by linear_combination h)
+    obtain ⟨w, hw⟩ := sq_of_pos' hc.of_mul_left_right (by linarith) h1
+    exact ⟨w, Or.inr (by rw [hw])⟩
+  · have h1 : IsCoprime A 113 := ((Prime.coprime_iff_not_dvd prime113).mpr h113).symm
+    obtain ⟨w, hw⟩ := sq_of_pos' (h1.mul_right hc) hA
+      (show N * N = A * (113 * B) by linear_combination h)
+    exact ⟨w, Or.inl hw⟩
+
+theorem A_class {M e N : ℤ} (hMe : IsCoprime M e)
+    (hN : N * N = 113 * (M * M * (M * M)) + 452 * (e * e * (e * e))) :
+    ∃ δ w : ℤ, (δ = 1 ∨ δ = 2 ∨ δ = 113 ∨ δ = 226) ∧
+      (M + e) * (M + e) + e * e = δ * (w * w) := by
+  set A := (M + e) * (M + e) + e * e with hAdef
+  set B := (M - e) * (M - e) + e * e with hBdef
+  have hAB : N * N = 113 * (A * B) := by rw [hN, hAdef, hBdef]; ring
+  obtain ⟨a, b, hab⟩ := hMe.pow (m := 3) (n := 3)
+  have h8 : (2 * a * (2 * M - 2 * e) + b * (2 * e - M)) * A +
+      (2 * a * (2 * M + 2 * e) + b * (M + 2 * e)) * B = 2 ^ 3 := by
+    rw [hAdef, hBdef]; linear_combination 8 * hab
+  have hA0 : 0 < A := by
+    rcases (show 0 ≤ A from add_nonneg (mul_self_nonneg _) (mul_self_nonneg _)).lt_or_eq with h | h
+    · exact h
+    · exfalso
+      rw [hAdef] at h
+      have h1 : (M + e) * (M + e) = 0 := by nlinarith [mul_self_nonneg (M + e), mul_self_nonneg e]
+      have h2 : e * e = 0 := by nlinarith [mul_self_nonneg (M + e), mul_self_nonneg e]
+      have he : e = 0 := mul_self_eq_zero.mp h2
+      have hM : M = 0 := by have := mul_self_eq_zero.mp h1; linarith
+      rw [he, hM] at hMe
+      exact not_isCoprime_zero_zero hMe
+  rcases Int.even_or_odd M with ⟨k, hk⟩ | ⟨k, hk⟩
+  · -- `M` even, so `e` odd and `A = 2·A'`, `B = 2·B'`
+    obtain ⟨l, hl⟩ : Odd e := by
+      rcases Int.even_or_odd e with ⟨l, hl⟩ | h
+      · exfalso
+        exact not_both_dvd Nat.prime_two hMe
+          ⟨⟨k, by rw [hk]; push_cast; ring⟩, ⟨l, by rw [hl]; push_cast; ring⟩⟩
+      · exact h
+    have hA2 : A = 2 * (2 * k * k + 2 * k * e + e * e) := by rw [hAdef, hk]; ring
+    have hB2 : B = 2 * (2 * k * k - 2 * k * e + e * e) := by rw [hBdef, hk]; ring
+    have hA'o : Odd (2 * k * k + 2 * k * e + e * e) :=
+      ⟨k * k + 2 * k * l + k + 2 * l * l + 2 * l, by rw [hl]; ring⟩
+    have hc : IsCoprime (2 * k * k + 2 * k * e + e * e) (2 * k * k - 2 * k * e + e * e) :=
+      coprime_of_odd' (k := 2) hA'o ⟨2 * a * (2 * M - 2 * e) + b * (2 * e - M),
+        2 * a * (2 * M + 2 * e) + b * (M + 2 * e), by
+          rw [hA2, hB2] at h8
+          exact mul_left_cancel₀ two_ne_zero (by linear_combination h8)⟩
+    have hN2 : (2 : ℤ) ∣ N := Int.prime_two.dvd_of_dvd_pow (n := 2)
+      ⟨226 * ((2 * k * k + 2 * k * e + e * e) * (2 * k * k - 2 * k * e + e * e)),
+        by rw [sq, hAB, hA2, hB2]; ring⟩
+    obtain ⟨N', hN'⟩ := hN2
+    have h' : N' * N' = 113 * ((2 * k * k + 2 * k * e + e * e) * (2 * k * k - 2 * k * e + e * e)) :=
+      mul_left_cancel₀ (show (4 : ℤ) ≠ 0 by norm_num) (by
+        rw [hN', hA2, hB2] at hAB; linear_combination hAB)
+    obtain ⟨w, hw | hw⟩ := class_113 (by linarith) hc h'
+    · exact ⟨2, w, by norm_num, by rw [hA2, hw]⟩
+    · exact ⟨226, w, by norm_num, by rw [hA2, hw]; ring⟩
+  · -- `M` odd, so `A` odd
+    have hAo : Odd A := ⟨2 * k * k + 2 * k + (2 * k + 1) * e + e * e, by rw [hAdef, hk]; ring⟩
+    obtain ⟨w, hw | hw⟩ := class_113 hA0 (coprime_of_odd' hAo ⟨_, _, h8⟩) hAB
+    · exact ⟨1, w, by norm_num, by rw [hw]; ring⟩
+    · exact ⟨113, w, by norm_num, hw⟩

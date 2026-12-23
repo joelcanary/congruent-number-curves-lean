@@ -1,0 +1,97 @@
+/-! ## Glue: the four class hypotheses of `Class226`, from `classZ` / `classG` and the cone lemmas -/
+
+namespace CongruentNumberCurves.RankV2.Class113
+
+open CongruentNumberCurves.RankV2.SecondDescent
+
+theorem g226_KR2 : ∀ κ ∈ cl_KL, (κ, cl_red (-113 * κ)) ∈ c226_KRL2 := by decide +kernel
+
+theorem g226_KR226 : ∀ κ ∈ cl_KL, (κ, cl_red (-1 * κ)) ∈ c226_KRL226 := by decide +kernel
+
+theorem g226_KG2 : ∀ x : clCV, (((cl_kg x).re, (cl_kg x).im),
+    ((cl_kg (cl_redG (0, true, false, true) x)).re, (cl_kg (cl_redG (0, true, false, true) x)).im)) ∈
+      c226_KGL2 := by decide +kernel
+
+theorem g226_KG226 : ∀ x : clCV, (((cl_kg x).re, (cl_kg x).im),
+    ((cl_kg (cl_redG (2, true, true, false) x)).re, (cl_kg (cl_redG (2, true, true, false) x)).im)) ∈
+      c226_KGL226 := by decide +kernel
+
+/-- The real and imaginary parts of `k·γ²`. -/
+theorem g226_sq {T k γ : GaussianInt} (h : T = k * γ * γ) :
+    T.re = k.re * (γ.re * γ.re - γ.im * γ.im) - k.im * (2 * γ.re * γ.im) ∧
+      T.im = k.re * (2 * γ.re * γ.im) + k.im * (γ.re * γ.re - γ.im * γ.im) := by
+  subst h
+  constructor <;> simp only [Zsqrtd.re_mul, Zsqrtd.im_mul] <;> ring
+
+theorem g226_ne {x y : ℤ} (h : ¬(x = 0 ∧ y = 0)) : (⟨x, y⟩ : GaussianInt) ≠ 0 := by
+  intro h0
+  exact h ⟨by simpa using congrArg Zsqrtd.re h0, by simpa using congrArg Zsqrtd.im h0⟩
+
+theorem g226_hypA2 : c226_HypR 2 c226_FT2 c226_FS2 c226_KRL2 := by
+  intro a b M e hab _ h1 h2 hT
+  have hTS : c226_FT2.ev M e a b * c226_FS2.ev M e a b =
+      (-113) * (c226_FR2.ev M e a b * c226_FR2.ev M e a b) := by
+    linear_combination h1 - c226_idA2 M e a b
+  obtain ⟨κ, u, v, hκ, hTe, hSe⟩ :=
+    classZ (c := -113) (by simp [cl_KL]) hT hTS (fun p hp hpT hpS hpR => cd_hP_226_t2_A (M := M) hab p hp
+      (by rw [show (-1 * M + 8 * a + 7 * b) = c226_FT2.ev M e a b by simp only [c226_FT2, c226_RForm.ev]; ring]; exact hpT)
+      (by rw [show (-2 * M + -16 * a + -14 * b) = c226_FS2.ev M e a b by simp only [c226_FS2, c226_RForm.ev]; ring]; exact hpS)
+      (by rw [show (0 * M + -1 * a + -1 * b) = c226_FR2.ev M e a b by simp only [c226_FR2, c226_RForm.ev]; ring]; exact hpR))
+  exact ⟨κ, cl_red (-113 * κ), u, v, g226_KR2 κ hκ, hTe, hSe⟩
+
+theorem g226_hypE226 : c226_HypR 226 c226_FT226 c226_FS226 c226_KRL226 := by
+  intro a b M e hab _ h1 h2 hT
+  have hTS : c226_FT226.ev M e a b * c226_FS226.ev M e a b =
+      (-1) * (c226_FR226.ev M e a b * c226_FR226.ev M e a b) := by
+    linear_combination h2 - c226_idE226 M e a b
+  obtain ⟨κ, u, v, hκ, hTe, hSe⟩ :=
+    classZ (c := -1) (by simp [cl_KL]) hT hTS (fun p hp hpT hpS hpR => cd_hP_226_t226_E (e := e) hab p hp
+      (by rw [show (-1 * e + -1 * a + 0 * b) = c226_FT226.ev M e a b by simp only [c226_FT226, c226_RForm.ev]; ring]; exact hpT)
+      (by rw [show (-226 * e + 226 * a + 0 * b) = c226_FS226.ev M e a b by simp only [c226_FS226, c226_RForm.ev]; ring]; exact hpS)
+      (by rw [show (0 * e + -15 * a + 1 * b) = c226_FR226.ev M e a b by simp only [c226_FR226, c226_RForm.ev]; ring]; exact hpR))
+  exact ⟨κ, cl_red (-1 * κ), u, v, g226_KR226 κ hκ, hTe, hSe⟩
+
+theorem g226_hypG2 : c226_HypG 2 c226_GT2 c226_GS2 c226_KGL2 := by
+  intro a b M e _ hMe h1 h2 hT0
+  have hTS : (⟨c226_GT2.re M e a b, c226_GT2.im M e a b⟩ : GaussianInt) * (⟨c226_GS2.re M e a b, c226_GS2.im M e a b⟩ : GaussianInt) = cl_kg (0, true, false, true) * ((⟨c226_GR2.re M e a b, c226_GR2.im M e a b⟩ : GaussianInt) * (⟨c226_GR2.re M e a b, c226_GR2.im M e a b⟩ : GaussianInt)) := by
+    rw [cl_cs.1]
+    apply Zsqrtd.ext
+    · simp only [Zsqrtd.re_mul, Zsqrtd.im_mul]; linear_combination 113 * h1 - c226_idG2re M e a b
+    · simp only [Zsqrtd.re_mul, Zsqrtd.im_mul]; linear_combination 113 * h2 - c226_idG2im M e a b
+  have eT : (⟨0, -3⟩ : GaussianInt) * M + (⟨1, 4⟩ : GaussianInt) * e + (⟨-7, -8⟩ : GaussianInt) * ⟨a, b⟩ = (⟨c226_GT2.re M e a b, c226_GT2.im M e a b⟩ : GaussianInt) := by
+    apply Zsqrtd.ext <;> simp [c226_GT2, c226_GForm.re, c226_GForm.im] <;> ring
+  have eS : (⟨-45, 3⟩ : GaussianInt) * M + (⟨59, -19⟩ : GaussianInt) * e + (⟨113, -113⟩ : GaussianInt) * ⟨a, b⟩ = (⟨c226_GS2.re M e a b, c226_GS2.im M e a b⟩ : GaussianInt) := by
+    apply Zsqrtd.ext <;> simp [c226_GS2, c226_GForm.re, c226_GForm.im] <;> ring
+  have eR : (⟨1, 4⟩ : GaussianInt) * M + (⟨-3, 0⟩ : GaussianInt) * e + (⟨0, 0⟩ : GaussianInt) * ⟨a, b⟩ = (⟨c226_GR2.re M e a b, c226_GR2.im M e a b⟩ : GaussianInt) := by
+    apply Zsqrtd.ext <;> simp [c226_GR2, c226_GForm.re, c226_GForm.im]
+  obtain ⟨x, γ, δ, hTx, hSx⟩ := classG (c := (0, true, false, true)) (g226_ne hT0) hTS (fun p hp hpT hpS hpR =>
+    cd_hP_226_t2_G (M := M) (e := e) (L := ⟨a, b⟩) hMe p hp (eT ▸ hpT) (eS ▸ hpS) (eR ▸ hpR))
+  obtain ⟨t1, t2⟩ := g226_sq hTx
+  obtain ⟨s1, s2⟩ := g226_sq hSx
+  exact ⟨_, _, γ.re, γ.im, δ.re, δ.im, g226_KG2 x, t1, t2, s1, s2⟩
+
+theorem g226_hypG226 : c226_HypG 226 c226_GT226 c226_GS226 c226_KGL226 := by
+  intro a b M e _ hMe h1 h2 hT0
+  have hTS : (⟨c226_GT226.re M e a b, c226_GT226.im M e a b⟩ : GaussianInt) * (⟨c226_GS226.re M e a b, c226_GS226.im M e a b⟩ : GaussianInt) = cl_kg (2, true, true, false) * ((⟨c226_GR226.re M e a b, c226_GR226.im M e a b⟩ : GaussianInt) * (⟨c226_GR226.re M e a b, c226_GR226.im M e a b⟩ : GaussianInt)) := by
+    rw [cl_cs.2.1]
+    apply Zsqrtd.ext
+    · simp only [Zsqrtd.re_mul, Zsqrtd.im_mul]; linear_combination 1 * h1 - c226_idG226re M e a b
+    · simp only [Zsqrtd.re_mul, Zsqrtd.im_mul]; linear_combination 1 * h2 - c226_idG226im M e a b
+  have eT : (⟨4, 1⟩ : GaussianInt) * M + (⟨-3, 0⟩ : GaussianInt) * e + (⟨1, 0⟩ : GaussianInt) * ⟨a, b⟩ = (⟨c226_GT226.re M e a b, c226_GT226.im M e a b⟩ : GaussianInt) := by
+    apply Zsqrtd.ext <;> simp [c226_GT226, c226_GForm.re, c226_GForm.im]
+  have eS : (⟨59, 19⟩ : GaussianInt) * M + (⟨-45, -3⟩ : GaussianInt) * e + (⟨-15, -1⟩ : GaussianInt) * ⟨a, b⟩ = (⟨c226_GS226.re M e a b, c226_GS226.im M e a b⟩ : GaussianInt) := by
+    apply Zsqrtd.ext <;> simp [c226_GS226, c226_GForm.re, c226_GForm.im] <;> ring
+  have eR : (⟨0, 3⟩ : GaussianInt) * M + (⟨-4, -1⟩ : GaussianInt) * e + (⟨0, 0⟩ : GaussianInt) * ⟨a, b⟩ = (⟨c226_GR226.re M e a b, c226_GR226.im M e a b⟩ : GaussianInt) := by
+    apply Zsqrtd.ext <;> simp [c226_GR226, c226_GForm.re, c226_GForm.im]
+  obtain ⟨x, γ, δ, hTx, hSx⟩ := classG (c := (2, true, true, false)) (g226_ne hT0) hTS (fun p hp hpT hpS hpR =>
+    cd_hP_226_t226_G (M := M) (e := e) (L := ⟨a, b⟩) hMe p hp (eT ▸ hpT) (eS ▸ hpS) (eR ▸ hpR))
+  obtain ⟨t1, t2⟩ := g226_sq hTx
+  obtain ⟨s1, s2⟩ := g226_sq hSx
+  exact ⟨_, _, γ.re, γ.im, δ.re, δ.im, g226_KG226 x, t1, t2, s1, s2⟩
+
+/-- The class `d = 226` has no points, unconditionally. -/
+theorem g226_class226 : ∀ M e N : Int, IsCoprime M e →
+    N * N = 226 * (M * M * (M * M)) + 226 * (1 * 1) * (e * e * (e * e)) → False :=
+  c226_class g226_hypA2 g226_hypG2 g226_hypE226 g226_hypG226
+
+end CongruentNumberCurves.RankV2.Class113

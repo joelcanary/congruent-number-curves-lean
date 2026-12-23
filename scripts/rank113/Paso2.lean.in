@@ -1,0 +1,84 @@
+import CongruentNumberCurves.RankV2.SecondDescent
+import CongruentNumberCurves.RankV2.ExactRankShift
+
+/-!
+# Class `d = 113`, step 2: the cover
+
+From `(M + e)² + e² = δ·w²` (`δ ∈ {1, 2, 113, 226}`, `M, e` coprime), the conic is parametrized at the
+point `(r, s)` of `r² + s² = δ`, and `M + e`, `e` are `q1`, `q2` of a primitive pair up to a factor
+`t₁ ∣ 2δ`.
+-/
+
+namespace CongruentNumberCurves.RankV2.Class113
+
+open CongruentNumberCurves.RankV2.SecondDescent
+
+/-- `(t₁, r, s)` for the four classes `δ` and every `t₁ ∣ 2δ` (same order as `LL113`). -/
+def T113 : List (Int × Int × Int) :=
+  [(1, 1, 0), (-1, 1, 0), (2, 1, 0), (-2, 1, 0), (1, 1, 1), (-1, 1, 1), (2, 1, 1), (-2, 1, 1), (4, 1, 1), (-4, 1, 1), (1, 7, 8), (-1, 7, 8), (2, 7, 8), (-2, 7, 8), (113, 7, 8), (-113, 7, 8), (226, 7, 8), (-226, 7, 8), (1, 15, 1), (-1, 15, 1), (2, 15, 1), (-2, 15, 1), (4, 15, 1), (-4, 15, 1), (113, 15, 1), (-113, 15, 1), (226, 15, 1), (-226, 15, 1), (452, 15, 1), (-452, 15, 1)]
+
+theorem p2_cover_rs {M e w r s : ℤ} (hMe : IsCoprime M e) (hd : 0 < r * r + s * s)
+    (hA : (M + e) * (M + e) + e * e = (r * r + s * s) * (w * w)) :
+    ∃ t1 a1 b1 : ℤ, t1 ≠ 0 ∧ t1 ∣ 2 * (r * r + s * s) ∧ ¬((2 : ℤ) ∣ a1 ∧ (2 : ℤ) ∣ b1) ∧
+      t1 * (M + e) = q1 r s a1 b1 ∧ t1 * e = q2 r s a1 b1 := by
+  have hX : ¬(M + e = 0 ∧ e = 0) := by
+    rintro ⟨h1, h2⟩
+    have hM : M = 0 := by linarith
+    rw [hM, h2] at hMe
+    exact not_isCoprime_zero_zero hMe
+  obtain ⟨a1, b1, hab, hq⟩ := param (r := r) (s := s) (Z := w) hA hX
+  have hc : IsCoprime (M + e) e := by
+    obtain ⟨u, v, huv⟩ := hMe
+    exact ⟨u, v - u, by linear_combination huv⟩
+  obtain ⟨t, h1, h2⟩ := proportional hc hq
+  have ht : t ∣ 2 * (r * r + s * s) := t_dvd hab ⟨M + e, h1⟩ ⟨e, h2⟩
+  have ht0 : t ≠ 0 := by
+    rintro rfl
+    exact q_not_both_zero hd hab ⟨by rw [h1]; ring, by rw [h2]; ring⟩
+  have h2ab := not_both_dvd Nat.prime_two hab
+  push_cast at h2ab
+  exact ⟨t, a1, b1, ht0, ht, h2ab, h1.symm, h2.symm⟩
+
+theorem cover {M e δ w : ℤ} (hMe : IsCoprime M e) (hδ : δ = 1 ∨ δ = 2 ∨ δ = 113 ∨ δ = 226)
+    (hA : (M + e) * (M + e) + e * e = δ * (w * w)) :
+    ∃ t1 r s a1 b1 : ℤ, (t1, r, s) ∈ T113 ∧ ¬((2 : ℤ) ∣ a1 ∧ (2 : ℤ) ∣ b1) ∧
+      t1 * (M + e) = q1 r s a1 b1 ∧ t1 * e = q2 r s a1 b1 := by
+  rcases hδ with rfl | rfl | rfl | rfl
+  · obtain ⟨t1, a1, b1, -, htd, hab, h1, h2⟩ :=
+      p2_cover_rs (M := M) (e := e) (w := w) (r := 1) (s := 0) hMe (by norm_num) (by linear_combination hA)
+    obtain ⟨htd', hte⟩ := divisor_cases (k := 2) (by have := htd; norm_num at this ⊢; exact this)
+      (by norm_num)
+    rw [show Nat.divisors 2 = {1, 2} from by decide +kernel] at htd'
+    simp only [Finset.mem_insert, Finset.mem_singleton] at htd'
+    refine ⟨t1, 1, 0, a1, b1, ?_, hab, h1, h2⟩
+    rcases htd' with hy | hy <;> rw [hy] at hte <;> push_cast at hte <;> rcases hte with rfl | rfl <;>
+      decide
+  · obtain ⟨t1, a1, b1, -, htd, hab, h1, h2⟩ :=
+      p2_cover_rs (M := M) (e := e) (w := w) (r := 1) (s := 1) hMe (by norm_num) (by linear_combination hA)
+    obtain ⟨htd', hte⟩ := divisor_cases (k := 4) (by have := htd; norm_num at this ⊢; exact this)
+      (by norm_num)
+    rw [show Nat.divisors 4 = {1, 2, 4} from by decide +kernel] at htd'
+    simp only [Finset.mem_insert, Finset.mem_singleton] at htd'
+    refine ⟨t1, 1, 1, a1, b1, ?_, hab, h1, h2⟩
+    rcases htd' with hy | hy | hy <;> rw [hy] at hte <;> push_cast at hte <;> rcases hte with rfl | rfl <;>
+      decide
+  · obtain ⟨t1, a1, b1, -, htd, hab, h1, h2⟩ :=
+      p2_cover_rs (M := M) (e := e) (w := w) (r := 7) (s := 8) hMe (by norm_num) (by linear_combination hA)
+    obtain ⟨htd', hte⟩ := divisor_cases (k := 226) (by have := htd; norm_num at this ⊢; exact this)
+      (by norm_num)
+    rw [show Nat.divisors 226 = {1, 2, 113, 226} from by decide +kernel] at htd'
+    simp only [Finset.mem_insert, Finset.mem_singleton] at htd'
+    refine ⟨t1, 7, 8, a1, b1, ?_, hab, h1, h2⟩
+    rcases htd' with hy | hy | hy | hy <;> rw [hy] at hte <;> push_cast at hte <;> rcases hte with rfl | rfl <;>
+      decide
+  · obtain ⟨t1, a1, b1, -, htd, hab, h1, h2⟩ :=
+      p2_cover_rs (M := M) (e := e) (w := w) (r := 15) (s := 1) hMe (by norm_num) (by linear_combination hA)
+    obtain ⟨htd', hte⟩ := divisor_cases (k := 452) (by have := htd; norm_num at this ⊢; exact this)
+      (by norm_num)
+    rw [show Nat.divisors 452 = {1, 2, 4, 113, 226, 452} from by decide +kernel] at htd'
+    simp only [Finset.mem_insert, Finset.mem_singleton] at htd'
+    refine ⟨t1, 15, 1, a1, b1, ?_, hab, h1, h2⟩
+    rcases htd' with hy | hy | hy | hy | hy | hy <;> rw [hy] at hte <;> push_cast at hte <;> rcases hte with rfl | rfl <;>
+      decide
+
+end CongruentNumberCurves.RankV2.Class113
