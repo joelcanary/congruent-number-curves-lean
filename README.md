@@ -173,11 +173,14 @@ So the image on `E′` is trivial, on `E` it is the 2-torsion, and the rank is `
   *On the equation Y² = X(X² + p)*, Math. Comp. 42 (1984), 257–264,
   [doi:10.1090/S0025-5718-1984-0726003-4](https://doi.org/10.1090/S0025-5718-1984-0726003-4), here without Gaussian
   integers: the conic is parametrized directly.
-* That 113 is not a congruent number is known. N. Bruin and B. Hemenway, *On congruent primes and class numbers of
-  imaginary quadratic fields*, Acta Arith. 159 (2013), 63–87, [doi:10.4064/aa159-1-4](https://doi.org/10.4064/aa159-1-4),
-  give an algebraic criterion of non-congruence for primes `p ≡ 1 (mod 8)`, by a second descent on the isogenous curve
-  and the Cassels–Tate pairing. Version 5 does not use the pairing: only a second descent over `ℚ` and `ℤ[i]` and a
-  finite check.
+* That 113 is not a congruent number is known: it follows from the direction of Tunnell's theorem that does not need
+  the Birch and Swinnerton-Dyer conjecture, as noted by T. Evink, J. Top and J. D. Top, *A remark on prime (non)congruent
+  numbers*, [arXiv:2105.01450](https://arxiv.org/abs/2105.01450), Section 3. N. Bruin and B. Hemenway, *On congruent
+  primes and class numbers of imaginary quadratic fields*, Acta Arith. 159 (2013), 63–87,
+  [doi:10.4064/aa159-1-4](https://doi.org/10.4064/aa159-1-4), give an algebraic criterion of non-congruence for primes
+  `p ≡ 1 (mod 8)`, by a second descent on the isogenous curve and the Cassels–Tate pairing; the paper does not mention
+  113, and that 113 satisfies its Theorem B is our own computation. Version 5 uses neither Tunnell's theorem nor the
+  pairing: only a second descent over `ℚ` and `ℤ[i]` and a finite check.
 
 ## How it was written
 

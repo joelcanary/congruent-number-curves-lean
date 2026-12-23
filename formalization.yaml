@@ -146,7 +146,22 @@ sources:
     author_endorsement: "not-contacted"
     note: >-
       An algebraic criterion of non-congruence for primes p = 1 mod 8, by a second descent on the isogenous curve and
-      the Cassels-Tate pairing. That 113 is not congruent is known; version 5 proves it in Lean without the pairing.
+      the Cassels-Tate pairing. The paper does not mention 113; that 113 satisfies its Theorem B is our own
+      computation. Version 5 proves that 113 is not congruent in Lean without the pairing.
+
+  - title: "A remark on prime (non)congruent numbers"
+    authors:
+      - "Tim Evink"
+      - "Jaap Top"
+      - "Jakob Dirk Top"
+    id: "https://arxiv.org/abs/2105.01450"
+    type: "preprint"
+    location: "arXiv:2105.01450 (2021)."
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Section 3 lists 113 among the primes p = 1 mod 8 that are not congruent by the direction of Tunnell's theorem
+      that does not need the Birch and Swinnerton-Dyer conjecture. Version 5 proves it without Tunnell's theorem.
 
 related_formalizations:
   - title: "joelcanary/congruent-numbers-certified: lean-mathlib/Torsion.lean"
@@ -357,7 +372,7 @@ alignment:
       lean: "CongruentNumberCurves.rank_E113"
       module: "Solution"
       status: "proved"
-    - source: "Bruin and Hemenway (2013): 113 is not a congruent number"
+    - source: "Evink, Top and Top (2021), Section 3: 113 is not a congruent number"
       lean: "CongruentNumberCurves.not_congruentNumber_113"
       module: "Solution"
       status: "proved"
