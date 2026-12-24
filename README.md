@@ -45,7 +45,7 @@ Version 5 (commit `1df51cb`) proves that `E_113(ℚ)` has rank 0, so that 113 is
 second descent of versions 3 and 4 is not enough; it is completed with a second condition over the Gaussian integers
 (see below).
 
-Version 6 decides every `n ≤ 113` and every prime below 337. The rank of `E_n(ℚ)` is proved for each `0 < n ≤ 113`, so
+Version 6 (commit `9e1caaf`) decides every `n ≤ 113` and every prime below 337. The rank of `E_n(ℚ)` is proved for each `0 < n ≤ 113`, so
 the congruent numbers up to 113 are exactly the 57 of `congruentLe113` (the 50 below 100 and 101, 102, 103, 109, 110,
 111, 112). The rank of `E_p(ℚ)` is proved for each of the 67 primes `p < 337`, so a prime `p < 337` is congruent
 exactly when `p ≡ 5, 7 (mod 8)` or `p` is one of 41, 137, 257, 313. Again no conjecture is assumed. Among these primes, the nine `p ≡ 1 (mod 8)` that are not congruent are 17, 73, 89, 97, 113, 193, 233,
@@ -55,9 +55,10 @@ exactly when `p ≡ 5, 7 (mod 8)` or `p` is one of 41, 137, 257, 313. Again no c
 
 * **Completeness of the list.** That the 229 values are *all* the `n ≤ 3000` with rank at least 2 comes from the LMFDB,
   not from this repository.
-* Nothing about the Birch and Swinnerton-Dyer conjecture or Tunnell's theorem. The list of congruent numbers below
+* Nothing about the Birch and Swinnerton-Dyer conjecture or Tunnell's theorem. The list of congruent numbers up to
   113 and the list of congruent primes below 337 are proved without them, curve by curve.
-* Nothing about primes from 337 on. For primes `p ≢ 1 (mod 8)` the answer is classically known to depend only on
+* No classification of the primes from 337 on. Some larger primes are among the 229 values above, so their rank is
+  proved (for example `353`, of rank 2), but nothing is proved about the others. For primes `p ≢ 1 (mod 8)` the answer is classically known to depend only on
   `p mod 8`, but that general statement is not proved here; each prime below 337 is treated by its own certificate.
 
 ## How the proofs go
