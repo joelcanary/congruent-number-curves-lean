@@ -54,7 +54,8 @@ the congruent numbers up to 113 are exactly the 57 of `congruentLe113` (the 50 b
 exactly when `p ≡ 5, 7 (mod 8)` or `p` is one of 41, 137, 257, 313. Again no conjecture is assumed. Among these primes, the nine `p ≡ 1 (mod 8)` that are not congruent are 17, 73, 89, 97, 113, 193, 233,
 241 and 281; 337 is the next prime for which the second descent over `ℚ` of version 4 is not enough, as for 113.
 
-Version 7 proves that `E_p(ℚ)` has rank 0, so that `p` is not a congruent number, for the six primes `p ≡ 1 (mod 8)`
+Version 7 (commit `da41c71`), registered in Palomar on 25 December 2026 as
+[version 7 of the same entry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-04-000045&version=7), proves that `E_p(ℚ)` has rank 0, so that `p` is not a congruent number, for the six primes `p ≡ 1 (mod 8)`
 of `hardPrimes`: 337, 409, 521, 569, 577 and 593. For each of them the method of version 5 for 113 is made to work
 for any prime (see below). Again no conjecture is assumed. The LMFDB records rank 0 for all six in `CN.rank`.
 
