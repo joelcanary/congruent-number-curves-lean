@@ -1,4 +1,4 @@
-# Exact ranks of congruent number curves: all n ≤ 113 and all primes below 337, without BSD
+# Exact ranks of congruent number curves: all n ≤ 113, all primes below 337 and six primes up to 593, without BSD
 
 Lean 4 proofs, with Mathlib, about the curves `E_n : y² = x³ − n²x` over `ℚ`. A natural number `n` is *congruent* if
 it is the area of a right triangle with rational sides.
@@ -19,10 +19,13 @@ it is the area of a right triangle with rational sides.
 | For `0 < n ≤ 113`: `n` is congruent ⟺ `n` is one of the 57 numbers `5, 6, 7, 13, …, 111, 112` | `CongruentNumberCurves.congruentNumber_le113` | `CongruentNumberCurves/RankV2/RankLe113.lean` |
 | The rank of `E_p(ℚ)` for every prime `p < 337` | `CongruentNumberCurves.rank_E_prime_below337` | `CongruentNumberCurves/RankV2/PrimesBelow337.lean` |
 | For a prime `p < 337`: `p` is congruent ⟺ `p ≡ 5, 7 (mod 8)` or `p ∈ {41, 137, 257, 313}` | `CongruentNumberCurves.congruentNumber_prime_below337` | `CongruentNumberCurves/RankV2/PrimesBelow337.lean` |
+| `rank E_p(ℚ) = 0` for `p = 337, 409, 521, 569, 577, 593` | `CongruentNumberCurves.rank_E_hardPrimes` | `CongruentNumberCurves/RankV2/HardPrimes.lean` |
+| These six primes are not congruent numbers | `CongruentNumberCurves.not_congruentNumber_hardPrimes` | `CongruentNumberCurves/RankV2/HardPrimes.lean` |
 
-In all, 472 theorems: the three general results, 232 lower bounds (229 of rank ≥ 2 and 3 of rank ≥ 3) for 229
+In all, 474 theorems: the three general results, 232 lower bounds (229 of rank ≥ 2 and 3 of rank ≥ 3) for 229
 distinct values of `n`, 229 exact ranks, the two theorems of version 4 for `n < 100`, the two of version 5 for
-`n = 113`, and the four of version 6 for `n ≤ 113` and for the primes below 337. The three values of rank 3 are among the 229.
+`n = 113`, the four of version 6 for `n ≤ 113` and for the primes below 337, and the two of version 7 for six primes
+from 337 to 593. The three values of rank 3 are among the 229.
 
 These 229 values of `n` are **all** the `n ≤ 3000` whose curve has rank at least 2 in the
 [LMFDB](https://www.lmfdb.org/) congruent-number data (computed by R. Rathbun), and the points are the generators listed
@@ -51,6 +54,10 @@ the congruent numbers up to 113 are exactly the 57 of `congruentLe113` (the 50 b
 exactly when `p ≡ 5, 7 (mod 8)` or `p` is one of 41, 137, 257, 313. Again no conjecture is assumed. Among these primes, the nine `p ≡ 1 (mod 8)` that are not congruent are 17, 73, 89, 97, 113, 193, 233,
 241 and 281; 337 is the next prime for which the second descent over `ℚ` of version 4 is not enough, as for 113.
 
+Version 7 proves that `E_p(ℚ)` has rank 0, so that `p` is not a congruent number, for the six primes `p ≡ 1 (mod 8)`
+of `hardPrimes`: 337, 409, 521, 569, 577 and 593. For each of them the method of version 5 for 113 is made to work
+for any prime (see below). Again no conjecture is assumed. The LMFDB records rank 0 for all six in `CN.rank`.
+
 ## What is not proved
 
 * **Completeness of the list.** That the 229 values are *all* the `n ≤ 3000` with rank at least 2 comes from the LMFDB,
@@ -58,7 +65,8 @@ exactly when `p ≡ 5, 7 (mod 8)` or `p` is one of 41, 137, 257, 313. Again no c
 * Nothing about the Birch and Swinnerton-Dyer conjecture or Tunnell's theorem. The list of congruent numbers up to
   113 and the list of congruent primes below 337 are proved without them, curve by curve.
 * No classification of the primes from 337 on. Some larger primes are among the 229 values above, so their rank is
-  proved (for example `353`, of rank 2), but nothing is proved about the others. For primes `p ≢ 1 (mod 8)` the answer is classically known to depend only on
+  proved (for example `353`, of rank 2), and version 7 proves rank 0 for 337, 409, 521, 569, 577 and 593, but nothing
+  is proved about the others (for example 401, 433 and 449, of rank 0 in `CN.rank`, are not treated). For primes `p ≢ 1 (mod 8)` the answer is classically known to depend only on
   `p mod 8`, but that general statement is not proved here; each prime below 337 is treated by its own certificate.
 
 ## How the proofs go
@@ -163,6 +171,28 @@ the project, and `interval_cases` with `norm_num` sets the other numbers aside.
   `p²`; here `p` divides `M` in those cases, and after dividing by `p` the check is modulo `p`
   (`SecondDescentDiv.lean`), which keeps the kernel check small (`p²` would be up to `281² = 78961`).
 
+**Six primes `p ≡ 1 (mod 8)` from 337 to 593 (version 7).** `RankV2/HardPrimes.lean` collects the theorems of
+`RankV2/HardPrimes/P<p>/Rank.lean`, one folder per prime, written by the scripts in
+[`scripts/hardprimes/`](scripts/hardprimes) from the data in `scripts/hardprimes/data/`. As for 113, on
+`E′ : y² = x³ + 4p²x` the local conditions leave the classes `2, p, 2p`, and each quartic `N² = d M⁴ + d m² e⁴` is
+shown to have no solution with `M, e` coprime. The checks no longer depend on the prime: they are proved once, in
+`HardPrimes/CheckDp.lean`, `CheckD2p.lean` and `CheckD2.lean`, and each prime only supplies data and a kernel
+evaluation.
+
+* `d = p` (`ClassDp.lean`): the conic is parametrized from `p = r² + s²`, the tangent forms have square classes over
+  `ℤ` (`ClassLemma.lean`), and the check is modulo 32, with one tangent per case (two in one case of 409).
+* `d = 2p` (`ClassD2p.lean`): rational and Gaussian tangents, square classes over `ℤ` and `ℤ[i]`, check modulo 64.
+* `d = 2` (`ClassD2.lean`): as for 113, a rational and a Gaussian tangent, and a check modulo `p²`. The check of
+  `CheckD2.lean` runs over the `p + 1` points `(a : b)` modulo `p` and the lifts of one coordinate; instead of running
+  over the other two variables, it takes them from the two cone equations, up to sign: one modulo `p` from a table of
+  square roots and one modulo `p²` by a Hensel step with a table of inverses. Both tables are checked by the kernel.
+* For 569 the tangents of the class 2 need the third prime 13 in their determinants, so the square classes are over `{2, 13, 569}`
+  over `ℤ` and include the factors `3 ± 2i` of 13 over `ℤ[i]` (`P569/ClassLemmaQ.lean`). For 593 the Gaussian tangents
+  of the class 2 come from points of the cone found by a wider search (`scripts/hardprimes/gpn.py`, coordinates up
+  to 30); a search with coordinates up to 12 found none.
+
+The same check, run on 113 as a control, proves its class 2 again (outside the repository).
+
 ## Sources and related work
 
 * The LMFDB Collaboration, *The L-functions and modular forms database*, congruent number curves
@@ -212,7 +242,7 @@ the project, and `interval_cases` with `norm_num` sets the other numbers aside.
   [doi:10.4064/aa159-1-4](https://doi.org/10.4064/aa159-1-4), give an algebraic criterion of non-congruence for primes
   `p ≡ 1 (mod 8)`, by a second descent on the isogenous curve and the Cassels–Tate pairing; the paper does not mention
   113, and that 113 satisfies its Theorem B is our own computation. Version 5 uses neither Tunnell's theorem nor the
-  pairing: only a second descent over `ℚ` and `ℤ[i]` and a finite check.
+  pairing: only a second descent over `ℚ` and `ℤ[i]` and a finite check. Nor does version 7.
 
 ## How it was written
 
@@ -233,8 +263,12 @@ with `--module` and `--divide` (`ExactRankSD337.lean`), `gen_le113.py` (`RankLe1
 (`PrimesBelow337.lean`); the lemma of
 `SecondDescentDiv.lean` was written as a Lean proof. The lists of congruent numbers up to 113 and of congruent
 primes below 337 were compared, before writing the statements, with `CN.rank` (and the primes with PARI/GP's
-`ellrank`). It has not had a separate human
-review.
+`ellrank`). For version 7 the files of `RankV2/HardPrimes/` are written by the scripts in `scripts/hardprimes/`:
+`dp.py`, `d2p.py` and `d2.py` find the tangents and run, outside Lean, the same checks that Lean runs, and write the
+data; `gen_cl.py`, `gen_cl3.py`, `gen_dp.py`, `gen_d2p.py`, `gen_d2.py` and `gen_rank.py` write the Lean files from
+these data and from the files of 113. The three checks (`CheckDp.lean`, `CheckD2p.lean`, `CheckD2.lean`) and their
+soundness were written as Lean proofs. The rank 0 of the six primes was compared with `CN.rank`. It has not had a
+separate human review.
 
 ## Build
 

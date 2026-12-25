@@ -473,7 +473,9 @@
     "CongruentNumberCurves.rank_E_le113",
     "CongruentNumberCurves.congruentNumber_le113",
     "CongruentNumberCurves.rank_E_prime_below337",
-    "CongruentNumberCurves.congruentNumber_prime_below337"
+    "CongruentNumberCurves.congruentNumber_prime_below337",
+    "CongruentNumberCurves.rank_E_hardPrimes",
+    "CongruentNumberCurves.not_congruentNumber_hardPrimes"
   ],
   "permitted_axioms": [
     "propext",

@@ -10,7 +10,7 @@ module
 public import Mathlib
 
 /-!
-# Exact ranks of congruent number curves: all n ≤ 113 and all primes below 337, without BSD
+# Exact ranks of congruent number curves: all n ≤ 113, all primes below 337 and six primes up to 593, without BSD
 
 For a rational `n`, `E_n` is the elliptic curve `y² = x³ - n² x` over `ℚ`, and `(E n).Point` is Mathlib's group of its
 rational points (with the point at infinity). A natural number `n` is *congruent* if it is the area of a right triangle
@@ -33,6 +33,8 @@ with rational sides.
 * `rank_E_prime_below337`, `congruentNumber_prime_below337` (version 6): the rank of `E_p(ℚ)` for every prime
   `p < 337`, and so the congruent primes below 337: `p ≡ 5, 7 (mod 8)` and `41, 137, 257, 313`. No conjecture is
   assumed.
+* `rank_E_hardPrimes`, `not_congruentNumber_hardPrimes` (version 7): for the six primes `p ≡ 1 (mod 8)` of
+  `hardPrimes` (337, 409, 521, 569, 577, 593), `E_p(ℚ)` has rank 0, so `p` is not congruent. No conjecture is assumed.
 
 Rank is `Module.rank ℤ (E n).Point`.
 -/
@@ -609,6 +611,17 @@ theorem rank_E_prime_below337 {p : ℕ} (hp : p.Prime) (h337 : p < 337) :
 of 41, 137, 257 and 313. -/
 theorem congruentNumber_prime_below337 {p : ℕ} (hp : p.Prime) (h337 : p < 337) :
     congruentNumber p ↔ p % 8 = 5 ∨ p % 8 = 7 ∨ p ∈ [41, 137, 257, 313] := by
+  sorry
+
+/-- The six primes `p ≡ 1 (mod 8)` from 337 to 593 that are decided here. -/
+def hardPrimes : List ℕ := [337, 409, 521, 569, 577, 593]
+
+/-- **The rank of `E_p(ℚ)` is 0** for `p = 337, 409, 521, 569, 577, 593`. -/
+theorem rank_E_hardPrimes {p : ℕ} (hp : p ∈ hardPrimes) : Module.rank ℤ (E (p : ℚ)).Point = 0 := by
+  sorry
+
+/-- **337, 409, 521, 569, 577 and 593 are not congruent numbers.** -/
+theorem not_congruentNumber_hardPrimes {p : ℕ} (hp : p ∈ hardPrimes) : ¬congruentNumber p := by
   sorry
 
 end CongruentNumberCurves
